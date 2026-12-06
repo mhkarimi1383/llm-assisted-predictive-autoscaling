@@ -3,19 +3,20 @@
     "kind": "LLMAutoscaler",
     "metadata": {
         "annotations": {
-            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling.karimi.dev/v1alpha1\",\"kind\":\"LLMAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"burn-llmas\",\"namespace\":\"default\"},\"spec\":{\"dryRun\":false,\"forecast\":{\"provider\":\"stub\"},\"llm\":{\"apiKeySecret\":{\"key\":\"key\",\"name\":\"zai-key\"},\"endpoint\":\"https://api.z.ai/api/paas/v4\",\"model\":\"glm-5.3\"},\"maxReplicas\":7,\"metrics\":{\"provider\":\"metrics-server\"},\"minReplicas\":2,\"reasoning\":{\"analystWeights\":{\"forecast\":1,\"history\":1,\"policy\":1,\"status\":1},\"confidenceThreshold\":0.6,\"quorum\":3,\"timeoutSeconds\":90},\"safety\":{\"cooldownSeconds\":30,\"maxActionsPerHour\":60,\"maxScaleDownPercent\":50,\"maxScaleUpPercent\":100,\"minStepReplicas\":1,\"observationTimeoutSeconds\":180,\"stabilizationWindowSeconds\":60,\"verificationWindowSeconds\":30},\"scaleTargetRef\":{\"kind\":\"Deployment\",\"name\":\"burn\"}}}\n"
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling.karimi.dev/v1alpha1\",\"kind\":\"LLMAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"burn-llmas\",\"namespace\":\"default\"},\"spec\":{\"dryRun\":false,\"forecast\":{\"horizonSeconds\":900,\"provider\":\"builtin\"},\"llm\":{\"apiKeySecret\":{\"key\":\"key\",\"name\":\"zai-key\"},\"endpoint\":\"https://api.z.ai/api/paas/v4\",\"model\":\"glm-5.3\"},\"maxReplicas\":8,\"metrics\":{\"provider\":\"metrics-server\"},\"minReplicas\":2,\"reasoning\":{\"analystWeights\":{\"forecast\":1,\"history\":1,\"policy\":1,\"status\":1},\"confidenceThreshold\":0.6,\"quorum\":3,\"tieBreak\":\"status\",\"timeoutSeconds\":90},\"safety\":{\"cooldownSeconds\":30,\"maxActionsPerHour\":60,\"maxScaleDownPercent\":50,\"maxScaleUpPercent\":100,\"minStepReplicas\":1,\"observationTimeoutSeconds\":180,\"stabilizationWindowSeconds\":60,\"verificationWindowSeconds\":30},\"scaleTargetRef\":{\"kind\":\"Deployment\",\"name\":\"burn\"}}}\n"
         },
-        "creationTimestamp": "2026-11-23T19:28:02Z",
+        "creationTimestamp": "2026-12-06T00:09:05Z",
         "generation": 1,
         "name": "burn-llmas",
         "namespace": "default",
-        "resourceVersion": "56002",
-        "uid": "ac7fedb7-ee2d-446c-b3c5-5045e9baf8a4"
+        "resourceVersion": "112248",
+        "uid": "133e072c-cf98-4245-9a85-a3e38f728265"
     },
     "spec": {
         "dryRun": false,
         "forecast": {
-            "provider": "stub"
+            "horizonSeconds": 900,
+            "provider": "builtin"
         },
         "llm": {
             "apiKeySecret": {
@@ -25,7 +26,7 @@
             "endpoint": "https://api.z.ai/api/paas/v4",
             "model": "glm-5.3"
         },
-        "maxReplicas": 7,
+        "maxReplicas": 8,
         "metrics": {
             "provider": "metrics-server"
         },
@@ -39,6 +40,7 @@
             },
             "confidenceThreshold": 0.6,
             "quorum": 3,
+            "tieBreak": "status",
             "timeoutSeconds": 90
         },
         "safety": {
@@ -59,7 +61,7 @@
     "status": {
         "conditions": [
             {
-                "lastTransitionTime": "2026-11-23T19:44:30Z",
+                "lastTransitionTime": "2026-12-06T00:19:11Z",
                 "message": "latest decision cycle recorded",
                 "observedGeneration": 1,
                 "reason": "CycleCompleted",
@@ -67,7 +69,7 @@
                 "type": "Ready"
             },
             {
-                "lastTransitionTime": "2026-11-23T19:30:14Z",
+                "lastTransitionTime": "2026-12-06T00:11:01Z",
                 "message": "checked target reached and stayed healthy across the verification window",
                 "observedGeneration": 1,
                 "reason": "OperationApplied",
@@ -75,63 +77,92 @@
                 "type": "Degraded"
             }
         ],
-        "currentReplicas": 4,
+        "currentReplicas": 2,
         "lastAction": "HOLD",
+        "lastCycleTime": "2026-12-06T00:28:31Z",
         "lastRecommendation": {
             "action": "HOLD",
-            "aggregationSummary": "weights[HOLD=3.00, SCALE_DOWN=1.00]; votes: forecast:HOLD@4, status:SCALE_DOWN@2, policy:HOLD@4, history:HOLD@4",
-            "confidence": 0.75,
-            "rationale": "Three of four analysts (forecast, policy, history) voted HOLD, outweighing the lone status SCALE_DOWN vote. Current utilization is well below thresholds (cpu_utilization 0.00018, memory 0.247), but the forecast shows a steady upward CPU trend toward ~0.25, and two recent scale-ups (2-\u003e3-\u003e4) argue against premature scale-down before the new capacity stabilizes.",
-            "requestId": "burn-llmas-1795463063",
-            "target": 4,
+            "aggregationSummary": "weights[HOLD=4.00]; votes: forecast:HOLD@2, status:HOLD@2, policy:HOLD@2, history:HOLD@2",
+            "confidence": 0.8375,
+            "rationale": "All four specialist votes (forecast, status, policy, history) converged on HOLD@2 with combined weight 4.00 and no disagreement. Current load is negligible (cpu_utilization 4.97e-05, memory_utilization 0.0365), the CPU trend is falling at -0.058/min, and the holt-trend forecast stays below 0.01 utilization over the horizon, while recent scale-downs have already settled replicas at the minimum of 2 with all pods ready.",
+            "requestId": "burn-llmas-1796516906",
+            "target": 2,
             "votes": [
                 {
                     "action": "HOLD",
                     "confidence": 0.85,
-                    "rationale": "Forecast shows only a mild upward drift in predicted CPU (0.242 to 0.253) and memory (0.487 to 0.499) over the horizon with no spikes; current 4 replicas appear sufficient.",
+                    "rationale": "Trend is falling (cpu_per_pod_last ~0.00005, slope -0.058/min) and the holt-trend forecast peaks at only 0.007 per-pod CPU over the horizon, far below the 1.0 request, so current 2 replicas comfortably cover predicted demand.",
                     "role": "forecast",
-                    "target": 4
+                    "target": 2
                 },
                 {
-                    "action": "SCALE_DOWN",
-                    "confidence": 0.8,
-                    "rationale": "CPU utilization is ~0.0002 and memory utilization is ~0.247 with all 4 pods ready and none pending or terminating, indicating minimal pressure well below the recent scale-ups.",
+                    "action": "HOLD",
+                    "confidence": 0.9,
+                    "rationale": "cpu_utilization and cpu_limit_utilization are near zero, memory_utilization is ~0.04, all 2 desired replicas are ready, and the trend is falling; current pressure indicates no change from 2 replicas.",
                     "role": "status",
                     "target": 2
                 },
                 {
                     "action": "HOLD",
-                    "confidence": 0.85,
-                    "rationale": "Current replicas 4 sit within the allowed range [2, 7] and a SCALE_UP occurred only ~246s ago (1795462817), so cooldown/stabilization argues against immediate movement. Forecast CPU rises only gradually to ~0.253, well below any level demanding scale-out, and no constraint requires change.",
+                    "confidence": 0.9,
+                    "rationale": "Current replicas (2) already sit at the lower bound of the allowed range [2,8], so no downward movement is permitted; utilization is near zero (cpu_utilization 4.97e-05, memory 0.037) with no quota constraint, and a SCALE_DOWN just occurred at 1796516816, so no constraint demands movement.",
                     "role": "policy",
-                    "target": 4
+                    "target": 2
                 },
                 {
                     "action": "HOLD",
-                    "confidence": 0.85,
-                    "rationale": "Recent actions show two monotonic scale-ups (2→3 at 1795462168, 3→4 at 1795462817) with no reversals or oscillation; the system recently settled at 4 replicas, so holding avoids unnecessary churn.",
+                    "confidence": 0.7,
+                    "rationale": "Recent actions show a full oscillation: rapid scale-ups from 2 to 8 followed by reversals back down to 2 within ~17 minutes. Recommending stability at the current minimum avoids compounding thrashing.",
                     "role": "history",
-                    "target": 4
+                    "target": 2
                 }
             ]
         },
-        "lastScaleTime": "2026-11-23T19:40:17Z",
-        "lastVerifiedHealthyReplicas": 4,
+        "lastScaleTime": "2026-12-06T00:26:56Z",
+        "lastVerifiedHealthyReplicas": 2,
         "observedGeneration": 1,
         "recentActions": [
             {
                 "action": "SCALE_UP",
                 "fromReplicas": 2,
-                "requestId": "burn-llmas-1795462159",
-                "time": "2026-11-23T19:29:28Z",
-                "toReplicas": 3
+                "requestId": "burn-llmas-1796515808",
+                "time": "2026-12-06T00:10:16Z",
+                "toReplicas": 4
             },
             {
                 "action": "SCALE_UP",
-                "fromReplicas": 3,
-                "requestId": "burn-llmas-1795462810",
-                "time": "2026-11-23T19:40:17Z",
+                "fromReplicas": 4,
+                "requestId": "burn-llmas-1796515921",
+                "time": "2026-12-06T00:12:11Z",
+                "toReplicas": 6
+            },
+            {
+                "action": "SCALE_UP",
+                "fromReplicas": 6,
+                "requestId": "burn-llmas-1796516169",
+                "time": "2026-12-06T00:16:16Z",
+                "toReplicas": 8
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 8,
+                "requestId": "burn-llmas-1796516480",
+                "time": "2026-12-06T00:21:27Z",
                 "toReplicas": 4
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 4,
+                "requestId": "burn-llmas-1796516713",
+                "time": "2026-12-06T00:25:20Z",
+                "toReplicas": 3
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 3,
+                "requestId": "burn-llmas-1796516810",
+                "time": "2026-12-06T00:26:56Z",
+                "toReplicas": 2
             }
         ]
     }

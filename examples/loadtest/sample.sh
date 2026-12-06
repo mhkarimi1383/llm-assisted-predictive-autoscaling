@@ -10,7 +10,7 @@ set -u
 MODE="$1"; OUT="$2"
 echo "time,mode,spec_replicas,ready_replicas,cpu_milli,mem_mib,cpu_pct_of_requests,hpa_desired" > "$OUT"
 REQ_MILLI=500
-end=$((SECONDS + 960))
+end=$((SECONDS + ${SAMPLE_SECONDS:-960}))
 while [ $SECONDS -lt $end ]; do
   ts=$(date +%s)
   spec=$(kubectl -n default get deploy burn -o jsonpath='{.spec.replicas}' 2>/dev/null || echo "?")

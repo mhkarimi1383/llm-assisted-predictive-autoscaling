@@ -177,12 +177,3 @@ func resourceToFloat(q *resource.Quantity) float64 {
 	}
 	return q.AsApproximateFloat64()
 }
-
-// utilizationFraction converts usage and requests into a fraction in
-// [0, inf); -1 when requests are unknown (cannot compute).
-func utilizationFraction(usage, requests float64) float64 {
-	if requests <= 0 {
-		return -1
-	}
-	return usage / requests
-}

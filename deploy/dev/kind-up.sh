@@ -43,7 +43,7 @@ echo "==> Installing metrics-server"
 kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
 # kind ships without a CA usable for metrics-server's self-signed cert
 kubectl -n kube-system patch deployment metrics-server \
-    --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+    --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"},{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--metric-resolution=15s"}]'
 
 echo "==> Waiting for metrics-server"
 kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s

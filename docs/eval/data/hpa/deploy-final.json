@@ -3,18 +3,18 @@
     "kind": "Deployment",
     "metadata": {
         "annotations": {
-            "deployment.kubernetes.io/revision": "2",
-            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"burn\"},\"name\":\"burn\",\"namespace\":\"default\"},\"spec\":{\"replicas\":2,\"selector\":{\"matchLabels\":{\"app\":\"burn\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"burn\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"BURN_MS\",\"value\":\"50\"}],\"image\":\"burn-app:dev\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"initialDelaySeconds\":2},\"resources\":{\"limits\":{\"cpu\":\"1500m\",\"memory\":\"256Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"64Mi\"}}}]}}}}\n"
+            "deployment.kubernetes.io/revision": "1",
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"burn\"},\"name\":\"burn\",\"namespace\":\"default\"},\"spec\":{\"replicas\":2,\"selector\":{\"matchLabels\":{\"app\":\"burn\"}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"burn\"}},\"spec\":{\"containers\":[{\"env\":[{\"name\":\"BURN_MS\",\"value\":\"50\"}],\"image\":\"burn-app:dev\",\"imagePullPolicy\":\"IfNotPresent\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}],\"readinessProbe\":{\"httpGet\":{\"path\":\"/healthz\",\"port\":8080},\"initialDelaySeconds\":2},\"resources\":{\"limits\":{\"cpu\":\"1500m\",\"memory\":\"512Mi\"},\"requests\":{\"cpu\":\"500m\",\"memory\":\"128Mi\"}}}]}}}}\n"
         },
-        "creationTimestamp": "2026-11-23T18:18:32Z",
-        "generation": 19,
+        "creationTimestamp": "2026-12-05T23:46:43Z",
+        "generation": 10,
         "labels": {
             "app": "burn"
         },
         "name": "burn",
         "namespace": "default",
-        "resourceVersion": "60244",
-        "uid": "15e4f9ec-af37-4bfa-a885-78310bcd12d0"
+        "resourceVersion": "109448",
+        "uid": "ace58313-e696-4622-b353-661dde11391f"
     },
     "spec": {
         "progressDeadlineSeconds": 600,
@@ -34,9 +34,6 @@
         },
         "template": {
             "metadata": {
-                "annotations": {
-                    "kubectl.kubernetes.io/restartedAt": "2026-11-23T18:21:44Z"
-                },
                 "labels": {
                     "app": "burn"
                 }
@@ -74,11 +71,11 @@
                         "resources": {
                             "limits": {
                                 "cpu": "1500m",
-                                "memory": "256Mi"
+                                "memory": "512Mi"
                             },
                             "requests": {
                                 "cpu": "500m",
-                                "memory": "64Mi"
+                                "memory": "128Mi"
                             }
                         },
                         "terminationMessagePath": "/dev/termination-log",
@@ -97,23 +94,23 @@
         "availableReplicas": 2,
         "conditions": [
             {
-                "lastTransitionTime": "2026-11-23T18:18:32Z",
-                "lastUpdateTime": "2026-11-23T18:22:15Z",
-                "message": "ReplicaSet \"burn-86d79fc9fc\" has successfully progressed.",
+                "lastTransitionTime": "2026-12-05T23:46:43Z",
+                "lastUpdateTime": "2026-12-05T23:46:55Z",
+                "message": "ReplicaSet \"burn-7f664b9996\" has successfully progressed.",
                 "reason": "NewReplicaSetAvailable",
                 "status": "True",
                 "type": "Progressing"
             },
             {
-                "lastTransitionTime": "2026-11-23T20:24:58Z",
-                "lastUpdateTime": "2026-11-23T20:24:58Z",
+                "lastTransitionTime": "2026-12-05T23:49:52Z",
+                "lastUpdateTime": "2026-12-05T23:49:52Z",
                 "message": "Deployment has minimum availability.",
                 "reason": "MinimumReplicasAvailable",
                 "status": "True",
                 "type": "Available"
             }
         ],
-        "observedGeneration": 19,
+        "observedGeneration": 10,
         "readyReplicas": 2,
         "replicas": 2,
         "terminatingReplicas": 0,

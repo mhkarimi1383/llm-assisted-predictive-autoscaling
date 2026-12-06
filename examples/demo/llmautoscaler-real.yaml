@@ -35,4 +35,4 @@ spec:
   metrics:
     provider: metrics-server
   forecast:
-    provider: stub
+    provider: builtin

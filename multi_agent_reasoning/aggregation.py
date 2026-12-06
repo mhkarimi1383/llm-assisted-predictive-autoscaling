@@ -75,6 +75,7 @@ def aggregate(
     confidence_threshold: float,
     required_roles: tuple = ("forecast", "status"),
     current_replicas: int = 0,
+    tie_break: str = "hold",
 ) -> AggregationOutcome:
     """Aggregate analyst results into a fixed recommendation.
 
@@ -82,6 +83,11 @@ def aggregate(
                and failures by role.
     weights:   per-role configured voting weights.
     quorum:    minimum number of validated votes.
+    tie_break: policy for strict-majority deadlocks. "hold" (default)
+               keeps the safe fallback; "status" adopts the status
+               analyst's scaling decision when it is tied for the top
+               weight — live-state evidence breaks the tie. The adopted
+               decision still passes the deterministic safety engine.
     """
     valid = [r for r in results if r.is_valid_vote]
     abstentions = [r for r in results if r.abstained]
@@ -129,6 +135,41 @@ def aggregate(
     summary = _vote_summary(action_weights, valid, abstentions, failures)
 
     if winning_action is None:
+        # --- Tie-break policy (configurable) ---
+        # No action holds a strict majority. With tie_break="status", the
+        # status analyst's scaling vote breaks the deadlock when its
+        # action is tied for the top weight: current-state evidence is
+        # the most grounded signal available, and the deterministic
+        # safety engine still gates whatever it proposes.
+        if tie_break == "status":
+            status_votes = [r for r in valid
+                            if r.role == "status"
+                            and r.action in ("SCALE_UP", "SCALE_DOWN")]
+            if status_votes:
+                sv = status_votes[0]
+                top = max(action_weights.values()) if action_weights else 0
+                w_status = action_weights.get(sv.action, 0.0)
+                if w_status > 0 and w_status == top:
+                    if sv.confidence < confidence_threshold:
+                        return AggregationOutcome(
+                            has_recommendation=False,
+                            aggregation_summary=summary,
+                            no_recommendation_reason=(
+                                f"tie-break (status): confidence "
+                                f"{sv.confidence:.2f} below threshold "
+                                f"{confidence_threshold:.2f}"
+                            ),
+                        )
+                    return AggregationOutcome(
+                        has_recommendation=True,
+                        action=sv.action,
+                        target=int(sv.target),
+                        confidence=min(sv.confidence, w_status / total_weight
+                                       if total_weight else sv.confidence),
+                        aggregation_summary=summary
+                        + " | tie-break: status analyst resolved the deadlock",
+                        votes=valid,
+                    )
         return AggregationOutcome(
             has_recommendation=False,
             aggregation_summary=summary,

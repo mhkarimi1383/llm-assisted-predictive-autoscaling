@@ -74,15 +74,16 @@ The controller-runtime reconciler hosting the control cycle
 ### Data Acquisition (`data_acquisition/`, Go, port 50051)
 
 Serves `GetWorkloadSnapshot` (Algorithm 2): reads the target Deployment and
-its pods, collects utilization metrics, forecast points, node capacity,
-namespace quota, and declared pod requests, validates identity and the desired
-replica count against the live read, and freezes the validated inputs as the
-shared decision snapshot. Provider seams:
+its pods, collects per-pod utilization against the declared requests and
+limits, the recent observation history with a trend summary, forecast points,
+node capacity, namespace quota, and declared pod requests/limits, validates
+identity and the desired replica count against the live read, and freezes the
+validated inputs as the shared decision snapshot. Provider seams:
 
 | Seam | Implementations | Selection |
 |---|---|---|
 | Metrics | `metrics-server` (Metrics API), `prometheus` (instant PromQL queries for CPU rate + working set) | `spec.metrics.provider`, per request |
-| Forecast | `stub` (deterministic sine-wave demand curve, no external service), `rest` (external predictor returning `{"points": [...]}`) | `spec.forecast.provider`, per request |
+| Forecast | `builtin` (Holt linear-trend extrapolation of the service's own per-workload observation history — snapshots plus a 10 s background collector; saturating samples are censored; degrades to persistence on short history; `stub` is a deprecated alias), `rest` (external predictor returning `{"points": [...]}`) | `spec.forecast.provider`, per request |
 
 Metric failures are recorded in `metrics_error` and forecast failures in
 `forecast_error` — both are advisory; only when *all* observation sources fail

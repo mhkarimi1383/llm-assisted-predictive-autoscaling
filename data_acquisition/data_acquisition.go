@@ -25,11 +25,15 @@ import (
 // dataAcquisitionServer implements the DataAcquisitionService service
 type dataAcquisitionServer struct {
 	dataacpb.UnimplementedDataAcquisitionServiceServer
+	history *historyStore
 }
 
-// Start initializes and starts the Data Acquisition Layer.
+// Start initializes and starts the Data Acquisition Layer, including
+// the background collector that feeds the built-in forecaster's
+// observation history.
 func Start(ctx context.Context, listenPort int) error {
-	server := &dataAcquisitionServer{}
+	server := &dataAcquisitionServer{history: newHistoryStore()}
+	server.startCollector(ctx, defaultSampleInterval)
 	return helpers.ServeGRPC(ctx, listenPort, "Data Acquisition Layer", func(s *grpc.Server) {
 		dataacpb.RegisterDataAcquisitionServiceServer(s, server)
 	})
@@ -75,11 +79,18 @@ func (s *dataAcquisitionServer) GetWorkloadSnapshot(ctx context.Context, req *da
 	podNames := podNamesOf(pods)
 	metricsErr := s.collectMetrics(ctx, req, deployment, podNames, snapshot)
 
-	// Capacity, quota, and declared pod resources (Algorithm 6
+	// Capacity, quota, and declared pod resources/limits (Algorithm 6
 	// inputs). Unavailable pieces stay unknown rather than fatal.
 	s.collectCapacity(ctx, snapshot)
 	s.collectQuota(ctx, req.GetNamespace(), snapshot)
 	snapshot.PodResources = podResourcesOf(deployment)
+	snapshot.PodLimits = podLimitsOf(deployment)
+
+	// Record the observation for the built-in forecaster's history,
+	// then expose the recent series and its trend to the reasoning
+	// engine (both advisory: absence is recorded, not fatal).
+	s.recordObservation(req.GetNamespace(), req.GetResourceName(), snapshot)
+	s.attachHistory(req.GetNamespace(), req.GetResourceName(), snapshot)
 
 	// Forecast: provider failure is recorded in forecast_error.
 	forecastErr := s.collectForecast(ctx, req, snapshot)
@@ -98,6 +109,11 @@ func (s *dataAcquisitionServer) GetWorkloadSnapshot(ctx context.Context, req *da
 }
 
 // collectMetrics fills cpu/memory utilization and metrics metadata.
+// Utilization is the per-pod average, expressed as a fraction of the
+// declared per-pod requests (HPA-style), so the value stays
+// comparable across replica counts; cpu_limit_utilization adds the
+// fraction of the declared limits, which is the saturation signal a
+// requests-based utilization cannot show.
 func (s *dataAcquisitionServer) collectMetrics(
 	ctx context.Context,
 	req *dataacpb.WorkloadSnapshotRequest,
@@ -113,17 +129,57 @@ func (s *dataAcquisitionServer) collectMetrics(
 		snapshot.MetricsError = err.Error()
 		snapshot.CpuUtilization = -1
 		snapshot.MemoryUtilization = -1
+		snapshot.CpuLimitUtilization = -1
 		return err
 	}
 
 	reqCPU, reqMem := requestedResources(deployment)
-	snapshot.CpuUtilization = utilizationFraction(usage.CPUCores, reqCPU)
-	snapshot.MemoryUtilization = utilizationFraction(usage.MemoryBytes, reqMem)
+	ready := max(1, snapshot.GetPods().GetReadyPods())
+	snapshot.CpuUtilization = perPodFraction(usage.CPUCores, reqCPU, ready)
+	snapshot.MemoryUtilization = perPodFraction(usage.MemoryBytes, reqMem, ready)
+	limCPU := podLimitsOf(deployment).GetCpuCores()
+	snapshot.CpuLimitUtilization = perPodFraction(usage.CPUCores, limCPU, ready)
 	if snapshot.GetCpuUtilization() < 0 && snapshot.GetMemoryUtilization() < 0 {
 		snapshot.MetricsError = "workload pods declare no resource requests; utilization cannot be computed"
 		return fmt.Errorf("%s", snapshot.GetMetricsError())
 	}
 	return nil
+}
+
+// perPodFraction converts aggregate usage into the per-pod average as
+// a fraction of the per-pod declared amount; -1 when undeclared.
+func perPodFraction(usage, perPod float64, readyReplicas int32) float64 {
+	if perPod <= 0 || readyReplicas <= 0 {
+		return -1
+	}
+	return usage / (float64(readyReplicas) * perPod)
+}
+
+// recordObservation feeds the snapshot's fresh measurement into the
+// built-in forecaster's history store. Raw usage is reconstructed
+// from the utilization fraction and the declared requests.
+func (s *dataAcquisitionServer) recordObservation(namespace, name string, snapshot *dataacpb.WorkloadSnapshot) {
+	if snapshot.GetCpuUtilization() < 0 {
+		return
+	}
+	ready := max(1, snapshot.GetPods().GetReadyPods())
+	s.history.record(namespace, name, observation{
+		T:             snapshot.GetObservedAt(),
+		CPUCores:      snapshot.GetCpuUtilization() * float64(ready) * snapshot.GetPodResources().GetCpuCores(),
+		MemoryBytes:   snapshot.GetMemoryUtilization() * float64(ready) * snapshot.GetPodResources().GetMemoryBytes(),
+		ReadyReplicas: ready,
+	})
+}
+
+// attachHistory fills the snapshot's history series and trend summary
+// from the observation store (nil when no usable history exists yet).
+func (s *dataAcquisitionServer) attachHistory(namespace, name string, snapshot *dataacpb.WorkloadSnapshot) {
+	pts := s.history.series(namespace, name, defaultRetention)
+	history, trend := historyPayload(pts,
+		snapshot.GetPodResources().GetCpuCores(),
+		snapshot.GetPodResources().GetMemoryBytes())
+	snapshot.History = history
+	snapshot.Trend = trend
 }
 
 // metricsProvider selects the provider for this request.
@@ -138,7 +194,8 @@ func (s *dataAcquisitionServer) metricsProvider(req *dataacpb.WorkloadSnapshotRe
 	return newMetricsServerProvider()
 }
 
-// collectForecast fills the forecast series and forecast metadata.
+// collectForecast fills the forecast series and forecast metadata
+// (method and confidence when the provider supplies them).
 func (s *dataAcquisitionServer) collectForecast(
 	ctx context.Context,
 	req *dataacpb.WorkloadSnapshotRequest,
@@ -147,12 +204,14 @@ func (s *dataAcquisitionServer) collectForecast(
 	provider := s.forecastProvider(req)
 	snapshot.ForecastProvider = provider.Name()
 
-	points, err := provider.Forecast(ctx, req.GetNamespace(), req.GetResourceName(), req.GetForecastHorizonSeconds())
+	result, err := provider.Forecast(ctx, req.GetNamespace(), req.GetResourceName(), req.GetForecastHorizonSeconds())
 	if err != nil {
 		snapshot.ForecastError = err.Error()
 		return err
 	}
-	for _, p := range points {
+	snapshot.ForecastMethod = result.Method
+	snapshot.ForecastConfidence = result.Confidence
+	for _, p := range result.Points {
 		snapshot.Forecast = append(snapshot.Forecast, &dataacpb.ForecastPoint{
 			Timestamp:       p.Timestamp,
 			PredictedCpu:    p.PredictedCPU,
@@ -163,7 +222,8 @@ func (s *dataAcquisitionServer) collectForecast(
 	return nil
 }
 
-// forecastProvider selects the provider for this request.
+// forecastProvider selects the provider for this request. The empty
+// name and the deprecated "stub" both select the built-in forecaster.
 func (s *dataAcquisitionServer) forecastProvider(req *dataacpb.WorkloadSnapshotRequest) ForecastProvider {
 	if req.GetForecastProvider() == "rest" {
 		url := req.GetForecastUrl()
@@ -173,7 +233,7 @@ func (s *dataAcquisitionServer) forecastProvider(req *dataacpb.WorkloadSnapshotR
 		}
 		return newRESTForecastProvider(url)
 	}
-	return newStubForecastProvider()
+	return newBuiltinForecastProvider(s.history)
 }
 
 // errorForecastProvider fails immediately with a fixed error; used
@@ -182,8 +242,8 @@ type errorForecastProvider struct{ err error }
 
 func (p *errorForecastProvider) Name() string { return "error" }
 
-func (p *errorForecastProvider) Forecast(ctx context.Context, namespace, workload string, horizonSeconds int32) ([]ForecastPoint, error) {
-	return nil, p.err
+func (p *errorForecastProvider) Forecast(ctx context.Context, namespace, workload string, horizonSeconds int32) (ForecastResult, error) {
+	return ForecastResult{}, p.err
 }
 
 // summarizePods builds the pod health summary from the pod list.

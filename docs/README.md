@@ -1,9 +1,17 @@
 # Project Documentation
 
+## Article material
+
+| Section | English | Persian |
+|---|---|---|
+| Problem Formulation (symbolic model, notation, controller comparison) | [PROBLEM_FORMULATION](en/PROBLEM_FORMULATION.md) | [صورت‌بندی مسئله](fa/PROBLEM_FORMULATION.md) |
+| Background (K8s primitives, MAPE-K, LLM conventions, agent patterns) | [BACKGROUND](en/BACKGROUND.md) | [پیش‌زمینه](fa/BACKGROUND.md) |
+| Related Work (taxonomy + comparison table + research gap) | [RELATED_WORK](en/RELATED_WORK.md) | [کارهای مرتبط](fa/RELATED_WORK.md) |
+
 ## Architecture
 
-Start with the architecture document — what is actually built, component by
-component, with the data flow and concurrency mechanisms:
+What is actually built, component by component, with the data flow and
+concurrency mechanisms:
 
 - English: [Architecture](en/ARCHITECTURE.md)
 - Persian: [معماری سیستم](fa/ARCHITECTURE.md)
@@ -27,12 +35,13 @@ with the code:
 ## Evaluation
 
 Load-test comparison of three modes (no autoscaler / HPA / LLMAutoscaler with
-GLM-5.3) measured against the evaluation rubric:
+GLM-5.3) plus a vote-policy ablation, measured against the evaluation rubric:
 
 - English: [Evaluation](en/EVALUATION.md)
 - Persian: [ارزیابی](fa/EVALUATION.md)
 
-Raw data: `docs/eval/data/` — analysis helper: `docs/eval/analyze.py`.
+Raw data: `docs/eval/data/` — metrics: `docs/eval/analyze.py` · figures:
+`docs/eval/charts.py` → `docs/eval/charts/`.
 
 ## Proposals
 

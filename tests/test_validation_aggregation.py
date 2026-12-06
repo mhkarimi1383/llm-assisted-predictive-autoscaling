@@ -293,3 +293,79 @@ class TestAggregate:
         )
         assert outcome.has_recommendation
         assert outcome.target == 10
+
+# ----------------------------------------------------------------------
+# Tie-break policy (deadlock resolution)
+# ----------------------------------------------------------------------
+def run_aggregation_tb(results, tie_break="hold", **over):
+    cfg = base_config(**over)
+    return aggregate(
+        results=results,
+        weights=cfg["weights"],
+        quorum=cfg["quorum"],
+        confidence_threshold=cfg["confidence_threshold"],
+        current_replicas=cfg["current_replicas"],
+        tie_break=tie_break,
+    )
+
+
+def deadlock_votes():
+    """The exact round-2 spike split: 2-2 between SCALE_UP and HOLD."""
+    return [
+        vote("forecast", "HOLD", 4, 0.9),
+        vote("policy", "HOLD", 4, 0.8),
+        vote("status", "SCALE_UP", 6, 0.85),
+        vote("history", "SCALE_UP", 6, 0.8),
+    ]
+
+
+class TestTieBreak:
+    def test_default_hold_deadlocks(self):
+        outcome = run_aggregation_tb(deadlock_votes(), tie_break="hold")
+        assert not outcome.has_recommendation
+        assert "half of the voting weight" in outcome.no_recommendation_reason
+
+    def test_status_breaks_deadlock(self):
+        outcome = run_aggregation_tb(deadlock_votes(), tie_break="status")
+        assert outcome.has_recommendation
+        assert outcome.action == "SCALE_UP"
+        assert outcome.target == 6
+        # support 2/4 = 0.5, status confidence 0.85 → min
+        assert outcome.confidence == pytest.approx(0.5, abs=1e-6)
+        assert "tie-break" in outcome.aggregation_summary
+
+    def test_status_holding_does_not_fire(self):
+        # status voted HOLD in a deadlock: nothing to break toward
+        votes = [
+            vote("forecast", "SCALE_UP", 6, 0.9),
+            vote("policy", "SCALE_UP", 6, 0.8),
+            vote("status", "HOLD", 4, 0.9),
+            vote("history", "HOLD", 4, 0.8),
+        ]
+        outcome = run_aggregation_tb(votes, tie_break="status")
+        assert not outcome.has_recommendation
+
+    def test_status_not_top_weight_does_not_fire(self):
+        # three-way deadlock where HOLD genuinely outweighs status:
+        # UP=1, HOLD=2, DOWN=1 of 4 — no majority, but status is not top.
+        votes = [
+            vote("status", "SCALE_UP", 6, 0.9),
+            vote("forecast", "HOLD", 4, 0.9),
+            vote("policy", "HOLD", 4, 0.9),
+            vote("history", "SCALE_DOWN", 3, 0.9),
+        ]
+        outcome = run_aggregation_tb(votes, tie_break="status")
+        assert not outcome.has_recommendation
+        assert "half of the voting weight" in outcome.no_recommendation_reason
+
+    def test_status_confidence_threshold_applies(self):
+        votes = [
+            vote("forecast", "HOLD", 4, 0.9),
+            vote("policy", "HOLD", 4, 0.8),
+            vote("status", "SCALE_UP", 6, 0.4),   # below threshold
+            vote("history", "SCALE_UP", 6, 0.8),
+        ]
+        outcome = run_aggregation_tb(votes, tie_break="status",
+                                     confidence_threshold=0.6)
+        assert not outcome.has_recommendation
+        assert "below threshold" in outcome.no_recommendation_reason

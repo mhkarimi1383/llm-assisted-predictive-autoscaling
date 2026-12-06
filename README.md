@@ -36,7 +36,7 @@ spec:
     verificationWindowSeconds: 60
   reasoning: {quorum: 3, confidenceThreshold: 0.6}
   metrics:  {provider: metrics-server}   # or prometheus
-  forecast: {provider: stub}             # or rest (external predictor)
+  forecast: {provider: builtin}          # built-in Holt trend forecaster, or rest (external predictor)
   dryRun: false
 ```
 
@@ -58,8 +58,9 @@ LLMAutoscaler CR ──watch──> Operator (Go, controller-runtime)
   (persisted intent before any write), one checked execution step, and
   **observation/recovery** of in-flight operations (Algorithm 9).
 - **Data Acquisition** — collects the decision snapshot: deployment/pod state,
-  utilization metrics (metrics-server or Prometheus), workload forecast
-  (synthetic `stub` or external `rest` predictor), node allocatable capacity,
+  per-pod utilization against requests and limits, the recent observation
+  history with a trend summary, the workload forecast (built-in Holt trend
+  extrapolator or an external `rest` predictor), node allocatable capacity,
   and namespace quotas.
 - **LLM Interface** — one shared chat endpoint for all workloads: any
   OpenAI-compatible API (Ollama, vLLM, OpenAI, …) plus a deterministic

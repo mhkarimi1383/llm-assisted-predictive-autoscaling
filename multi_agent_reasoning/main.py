@@ -122,6 +122,7 @@ class ReasoningService(pb2_grpc.MultiAgentReasoningServiceServicer):
             quorum=int(config.get("quorum") or 3),
             confidence_threshold=float(config.get("confidence_threshold") or 0.6),
             current_replicas=current,
+            tie_break=config.get("tie_break") or "hold",
         )
 
         rationale = outcome.aggregation_summary

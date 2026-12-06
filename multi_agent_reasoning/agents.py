@@ -104,7 +104,7 @@ class AnalystRunner:
             min_replicas=min_replicas,
             max_replicas=max_replicas,
             snapshot_json=json.dumps(snapshot, sort_keys=True),
-            history_json=json.dumps(config.get("recent_actions") or []),
+            history_json=json.dumps(snapshot.get("recent_actions") or []),
         )
         prompt_system = SYSTEM_PROMPT.format(
             role=role,

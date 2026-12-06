@@ -66,8 +66,39 @@ message WorkloadSnapshotRequest {
   int32 forecast_horizon_seconds = 3; // Requested forecast horizon; 0 = provider default
   string metrics_provider = 4; // "metrics-server" | "prometheus"; empty = service default
   string prometheus_url = 5; // Prometheus base URL when metrics_provider is prometheus
-  string forecast_provider = 6; // "stub" | "rest"; empty = service default
+  string forecast_provider = 6; // "builtin" (alias: "stub") | "rest"; empty = service default
   string forecast_url = 7; // Predictor URL when forecast_provider is rest
+}
+
+// One recent observed sample of the target workload (Algorithm 2
+// observation history). Utilization values are fractions of the
+// per-pod requests; negative means unknown.
+message HistoryPoint {
+  int64 timestamp = 1; // Unix timestamp in seconds
+  double cpu_per_pod = 2; // Per-pod CPU usage as fraction of its request
+  double mem_per_pod = 3; // Per-pod memory usage as fraction of its request
+  int32 ready_replicas = 4;
+}
+
+// Trend statistics over the recent observation window, computed by
+// the service so analysts do not derive them from the raw series.
+message TrendSummary {
+  int32 point_count = 1;
+  double window_seconds = 2; // Time span of the included points
+  double cpu_per_pod_first = 3;
+  double cpu_per_pod_last = 4;
+  double cpu_per_pod_min = 5;
+  double cpu_per_pod_max = 6;
+  double cpu_per_pod_avg = 7;
+  double cpu_slope_per_min = 8; // Least-squares slope of cpu_per_pod per minute
+  string direction = 9; // "rising" | "falling" | "stable"
+}
+
+// Declared container limits per pod (the saturation reference the
+// requests-based utilization cannot show).
+message PodLimits {
+  double cpu_cores = 1; // Sum of container CPU limits per pod
+  double memory_bytes = 2; // Sum of container memory limits per pod
 }
 
 // Decision snapshot consumed by the multi-agent reasoning engine.
@@ -92,6 +123,12 @@ message WorkloadSnapshot {
   ClusterCapacity capacity = 16; // Eligible node capacity (Algorithm 6)
   QuotaUsage quota = 17; // Namespace pods quota
   PodResources pod_resources = 18; // Declared requests per pod
+  repeated HistoryPoint history = 19; // Recent observation series (oldest first)
+  TrendSummary trend = 20; // Statistics over the recent observation window
+  PodLimits pod_limits = 21; // Declared limits per pod (saturation reference)
+  double cpu_limit_utilization = 22; // Per-pod usage vs limit; negative = unknown
+  string forecast_method = 23; // e.g. "holt-trend", "persistence"; empty for rest
+  double forecast_confidence = 24; // Self-assessed forecast quality in [0, 1]; negative = unknown
 }
 
 // Request for workload prediction

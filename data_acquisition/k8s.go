@@ -201,3 +201,19 @@ func podResourcesOf(deployment *appsv1.Deployment) *dataacpb.PodResources {
 	}
 	return res
 }
+
+// podLimitsOf sums the declared container limits of the deployment's
+// pod template (the saturation reference for limit-based utilization
+// and forecast censoring).
+func podLimitsOf(deployment *appsv1.Deployment) *dataacpb.PodLimits {
+	res := &dataacpb.PodLimits{}
+	for _, c := range deployment.Spec.Template.Spec.Containers {
+		if cpu := c.Resources.Limits.Cpu(); cpu != nil {
+			res.CpuCores += cpu.AsApproximateFloat64()
+		}
+		if mem := c.Resources.Limits.Memory(); mem != nil {
+			res.MemoryBytes += mem.AsApproximateFloat64()
+		}
+	}
+	return res
+}

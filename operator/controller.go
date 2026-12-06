@@ -257,15 +257,15 @@ func (r *LLMAutoscalerReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 			observeTimeout = 300 * time.Second
 		}
 		pending = &autoscalingaiv1alpha1.PendingOperation{
-			OpID:           fmt.Sprintf("op-%s-%d", scaler.Name, now.UnixNano()),
-			RequestID:      requestID,
-			Phase:          autoscalingaiv1alpha1.OpPhasePending,
-			Action:         action,
-			FromReplicas:   deref(status.CurrentReplicas),
-			TargetReplicas: verdict.GetCheckedTarget(),
-			SubmittedAt:    now,
+			OpID:            fmt.Sprintf("op-%s-%d", scaler.Name, now.UnixNano()),
+			RequestID:       requestID,
+			Phase:           autoscalingaiv1alpha1.OpPhasePending,
+			Action:          action,
+			FromReplicas:    deref(status.CurrentReplicas),
+			TargetReplicas:  verdict.GetCheckedTarget(),
+			SubmittedAt:     now,
 			ObserveDeadline: metav1.NewTime(now.Add(observeTimeout)),
-			DeploymentUID:  string(deployment.UID),
+			DeploymentUID:   string(deployment.UID),
 		}
 		status.PendingOperation = pending
 		if err := r.commitStatus(ctx, &scaler, status); err != nil {
@@ -352,7 +352,7 @@ func (r *LLMAutoscalerReconciler) fetchSnapshot(
 	req := &dataacpb.WorkloadSnapshotRequest{
 		Namespace:              scaler.Namespace,
 		ResourceName:           scaler.Spec.ScaleTargetRef.Name,
-		ForecastHorizonSeconds: 900,
+		ForecastHorizonSeconds: scaler.Spec.Forecast.HorizonSeconds,
 		MetricsProvider:        scaler.Spec.Metrics.Provider,
 		PrometheusUrl:          scaler.Spec.Metrics.PrometheusURL,
 		ForecastProvider:       scaler.Spec.Forecast.Provider,
@@ -411,6 +411,7 @@ func (r *LLMAutoscalerReconciler) runReasoning(
 			"history":  spec.Reasoning.AnalystWeights.History,
 		},
 		"reasoning_timeout_seconds": spec.Reasoning.TimeoutSeconds,
+		"tie_break":                 spec.Reasoning.TieBreak,
 		"llm": map[string]string{
 			"endpoint": spec.LLM.Endpoint,
 			"model":    spec.LLM.Model,
@@ -543,6 +544,31 @@ func snapshotToJSON(
 		})
 	}
 
+	historySeries := make([]map[string]any, 0, len(snap.GetHistory()))
+	for _, h := range snap.GetHistory() {
+		historySeries = append(historySeries, map[string]any{
+			"timestamp":      h.GetTimestamp(),
+			"cpu_per_pod":    h.GetCpuPerPod(),
+			"mem_per_pod":    h.GetMemPerPod(),
+			"ready_replicas": h.GetReadyReplicas(),
+		})
+	}
+
+	var trend map[string]any
+	if t := snap.GetTrend(); t != nil {
+		trend = map[string]any{
+			"point_count":       t.GetPointCount(),
+			"window_seconds":    t.GetWindowSeconds(),
+			"cpu_per_pod_first": t.GetCpuPerPodFirst(),
+			"cpu_per_pod_last":  t.GetCpuPerPodLast(),
+			"cpu_per_pod_min":   t.GetCpuPerPodMin(),
+			"cpu_per_pod_max":   t.GetCpuPerPodMax(),
+			"cpu_per_pod_avg":   t.GetCpuPerPodAvg(),
+			"cpu_slope_per_min": t.GetCpuSlopePerMin(),
+			"direction":         t.GetDirection(),
+		}
+	}
+
 	payload := map[string]any{
 		"namespace":           snap.GetNamespace(),
 		"resource_name":       snap.GetResourceName(),
@@ -557,17 +583,62 @@ func snapshotToJSON(
 			"pending_pods":     snap.GetPods().GetPendingPods(),
 			"terminating_pods": snap.GetPods().GetTerminatingPods(),
 		},
-		"cpu_utilization":    snap.GetCpuUtilization(),
-		"memory_utilization": snap.GetMemoryUtilization(),
-		"forecast":           forecast,
-		"forecast_provider":  snap.GetForecastProvider(),
-		"metrics_provider":   snap.GetMetricsProvider(),
-		"metrics_error":      snap.GetMetricsError(),
-		"forecast_error":     snap.GetForecastError(),
-		"recent_actions":     history,
-		"dry_run":            scaler.Spec.DryRun,
+		// Utilization is the per-pod average as a fraction of the
+		// declared per-pod requests; cpu_limit_utilization expresses
+		// the same usage against the declared limits (the saturation
+		// signal a requests-based fraction cannot show).
+		"cpu_utilization":       snap.GetCpuUtilization(),
+		"memory_utilization":    snap.GetMemoryUtilization(),
+		"cpu_limit_utilization": snap.GetCpuLimitUtilization(),
+		"pod_resources":         podResourcesJSON(snap.GetPodResources()),
+		"pod_limits":            podLimitsJSON(snap.GetPodLimits()),
+		"history":               historySeries,
+		"trend":                 trend,
+		"forecast":              forecast,
+		"forecast_provider":     snap.GetForecastProvider(),
+		"forecast_method":       snap.GetForecastMethod(),
+		"forecast_confidence":   snap.GetForecastConfidence(),
+		"metrics_provider":      snap.GetMetricsProvider(),
+		"metrics_error":         snap.GetMetricsError(),
+		"forecast_error":        snap.GetForecastError(),
+		"recent_actions":        history,
+		"capacity":              capacityJSON(snap.GetCapacity()),
+		"quota":                 quotaJSON(snap.GetQuota()),
+		"dry_run":               scaler.Spec.DryRun,
 	}
 	return json.Marshal(payload)
+}
+
+func podResourcesJSON(res *dataacpb.PodResources) map[string]float64 {
+	if res == nil {
+		return nil
+	}
+	return map[string]float64{"cpu_cores": res.GetCpuCores(), "memory_bytes": res.GetMemoryBytes()}
+}
+
+func podLimitsJSON(res *dataacpb.PodLimits) map[string]float64 {
+	if res == nil {
+		return nil
+	}
+	return map[string]float64{"cpu_cores": res.GetCpuCores(), "memory_bytes": res.GetMemoryBytes()}
+}
+
+func capacityJSON(capacity *dataacpb.ClusterCapacity) map[string]any {
+	if capacity == nil {
+		return nil
+	}
+	return map[string]any{
+		"node_count":               capacity.GetNodeCount(),
+		"allocatable_cpu_cores":    capacity.GetAllocatableCpuCores(),
+		"allocatable_memory_bytes": capacity.GetAllocatableMemoryBytes(),
+	}
+}
+
+func quotaJSON(quota *dataacpb.QuotaUsage) map[string]any {
+	if quota == nil {
+		return nil
+	}
+	return map[string]any{"has_quota": quota.GetHasQuota(), "max_pods": quota.GetMaxPods()}
 }
 
 // commitStatus writes the accumulated status and keeps the Ready

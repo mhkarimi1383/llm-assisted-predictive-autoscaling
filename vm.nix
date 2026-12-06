@@ -36,8 +36,8 @@ in
 
   virtualisation = {
     graphics = false; # headless; reach the VM over SSH
-    cores = 4;
-    memorySize = 6144;
+    cores = 10;  # host has 20 cores — generous headroom for saturating tests
+    memorySize = 8192;  # MiB — host has ~7 GB available; control plane + 8 pods + buffers
     # Root disk must hold the system, build caches, and kind images.
     diskSize = 16 * 1024;
 

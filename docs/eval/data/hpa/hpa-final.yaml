@@ -5,12 +5,12 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"autoscaling/v2","kind":"HorizontalPodAutoscaler","metadata":{"annotations":{},"name":"burn-hpa","namespace":"default"},"spec":{"behavior":{"scaleDown":{"stabilizationWindowSeconds":60},"scaleUp":{"stabilizationWindowSeconds":0}},"maxReplicas":7,"metrics":[{"resource":{"name":"cpu","target":{"averageUtilization":50,"type":"Utilization"}},"type":"Resource"}],"minReplicas":2,"scaleTargetRef":{"apiVersion":"apps/v1","kind":"Deployment","name":"burn"}}}
-    creationTimestamp: "2026-11-23T20:15:58Z"
+        {"apiVersion":"autoscaling/v2","kind":"HorizontalPodAutoscaler","metadata":{"annotations":{},"name":"burn-hpa","namespace":"default"},"spec":{"behavior":{"scaleDown":{"stabilizationWindowSeconds":60},"scaleUp":{"stabilizationWindowSeconds":0}},"maxReplicas":8,"metrics":[{"resource":{"name":"cpu","target":{"averageUtilization":50,"type":"Utilization"}},"type":"Resource"}],"minReplicas":2,"scaleTargetRef":{"apiVersion":"apps/v1","kind":"Deployment","name":"burn"}}}
+    creationTimestamp: "2026-12-05T23:47:40Z"
     name: burn-hpa
     namespace: default
-    resourceVersion: "60288"
-    uid: 974b749b-fd82-4cc1-998d-16c169878cad
+    resourceVersion: "109958"
+    uid: 0e38170d-1a4a-4ed0-a746-1b3439b3c1ec
   spec:
     behavior:
       scaleDown:
@@ -30,7 +30,7 @@ items:
           value: 100
         selectPolicy: Max
         stabilizationWindowSeconds: 0
-    maxReplicas: 7
+    maxReplicas: 8
     metrics:
     - resource:
         name: cpu
@@ -45,18 +45,18 @@ items:
       name: burn
   status:
     conditions:
-    - lastTransitionTime: "2026-11-23T20:16:13Z"
+    - lastTransitionTime: "2026-12-05T23:47:55Z"
       message: recommended size matches current size
       reason: ReadyForNewScale
       status: "True"
       type: AbleToScale
-    - lastTransitionTime: "2026-11-23T20:16:13Z"
+    - lastTransitionTime: "2026-12-05T23:47:55Z"
       message: the HPA was able to successfully calculate a replica count from cpu
         resource utilization (percentage of request)
       reason: ValidMetricFound
       status: "True"
       type: ScalingActive
-    - lastTransitionTime: "2026-11-23T20:29:29Z"
+    - lastTransitionTime: "2026-12-06T00:05:12Z"
       message: the desired replica count is less than the minimum replica count
       reason: TooFewReplicas
       status: "True"
@@ -70,7 +70,7 @@ items:
       type: Resource
     currentReplicas: 2
     desiredReplicas: 2
-    lastScaleTime: "2026-11-23T20:29:14Z"
+    lastScaleTime: "2026-12-05T23:59:41Z"
 kind: List
 metadata:
   resourceVersion: ""

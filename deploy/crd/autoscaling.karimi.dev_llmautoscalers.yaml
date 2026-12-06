@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.23.0
+    controller-gen.kubebuilder.io/version: v0.19.0
   name: llmautoscalers.autoscaling.karimi.dev
 spec:
   group: autoscaling.karimi.dev
@@ -74,13 +74,22 @@ spec:
               forecast:
                 description: Workload forecast provider.
                 properties:
+                  horizonSeconds:
+                    default: 900
+                    description: Forecast horizon in seconds for the builtin provider.
+                    format: int32
+                    maximum: 86400
+                    minimum: 60
+                    type: integer
                   provider:
-                    default: stub
+                    default: builtin
                     description: |-
-                      Forecast provider: "stub" generates a synthetic demand curve
-                      (useful for demos), "rest" fetches predictions from an external
-                      HTTP service.
+                      Forecast provider: "builtin" extrapolates the workload's own
+                      recent utilization history with a Holt linear-trend model (no
+                      external service required; "stub" is a deprecated alias),
+                      "rest" fetches predictions from an external HTTP service.
                     enum:
+                    - builtin
                     - stub
                     - rest
                     type: string
@@ -188,6 +197,19 @@ spec:
                     maximum: 4
                     minimum: 2
                     type: integer
+                  tieBreak:
+                    default: hold
+                    description: |-
+                      Policy for strict-majority deadlocks in the vote (e.g. a 2-2
+                      split between scaling and HOLD). "hold" (default) keeps the safe
+                      fallback: no recommendation, no scaling. "status" adopts the
+                      status analyst's scaling decision when it is tied for the top
+                      voting weight — live-state evidence breaks the tie. The adopted
+                      decision still passes the deterministic safety engine.
+                    enum:
+                    - hold
+                    - status
+                    type: string
                   timeoutSeconds:
                     default: 30
                     description: |-

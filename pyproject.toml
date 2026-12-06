@@ -6,7 +6,7 @@ authors = [
 ]
 version = "0.1.0"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = {file = "LICENSE"}
 
 # No external dependencies currently - only uses Python standard library
@@ -26,6 +26,7 @@ build-backend = "setuptools.build_meta"
 dev = [
     "pytest>=7.0",
     "ruff>=0.1.0",
+    "matplotlib>=3.9",
 ]
 
 [tool.uv.sources]

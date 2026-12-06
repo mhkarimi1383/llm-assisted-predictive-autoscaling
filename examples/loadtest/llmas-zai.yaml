@@ -13,7 +13,7 @@ spec:
     kind: Deployment
     name: burn
   minReplicas: 2
-  maxReplicas: 7
+  maxReplicas: 8
   dryRun: false
   llm:
     endpoint: "https://api.z.ai/api/paas/v4"
@@ -25,6 +25,7 @@ spec:
     quorum: 3
     confidenceThreshold: 0.6
     timeoutSeconds: 90
+    tieBreak: status
     analystWeights:
       forecast: 1.0
       status: 1.0
@@ -42,4 +43,5 @@ spec:
   metrics:
     provider: metrics-server
   forecast:
-    provider: stub
+    provider: builtin
+    horizonSeconds: 900

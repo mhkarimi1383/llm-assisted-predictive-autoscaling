@@ -1,0 +1,965 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 4 to 6 (request burn-llmas-1796517212)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:33:39Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-gwh7z",
+                "namespace": "default",
+                "resourceVersion": "112806",
+                "uid": "7ed20c8c-d429-4029-913b-0e527ce52f95"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 6 to 8 (request burn-llmas-1796517455)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:37:43Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-jplpm",
+                "namespace": "default",
+                "resourceVersion": "113200",
+                "uid": "0dd5a29d-0aa6-45f5-9829-9db7b7d24826"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 6 to 8 (request burn-llmas-1796516169)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:16:16Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-6l2fh",
+                "namespace": "default",
+                "resourceVersion": "111046",
+                "uid": "80de9521-b051-425e-9bb1-526197475baf"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 4 to 6 (request burn-llmas-1796515921)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:12:11Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-7cr52",
+                "namespace": "default",
+                "resourceVersion": "110647",
+                "uid": "04633df8-34ef-41b9-a340-01268008587c"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 8 to 4 (request burn-llmas-1796516480)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:21:27Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-8d7wm",
+                "namespace": "default",
+                "resourceVersion": "111542",
+                "uid": "d0e0643b-fc8c-44ec-b9c2-6f59750bd72c"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 6 to 4 (request burn-llmas-1796518129)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:48:56Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-fshwp",
+                "namespace": "default",
+                "resourceVersion": "114241",
+                "uid": "bac8c5fd-6fa6-4552-86b1-6703e6dff1cb"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 8 to 6 (request burn-llmas-1796517966)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:46:14Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-57jn8",
+                "namespace": "default",
+                "resourceVersion": "113976",
+                "uid": "ff1069f3-70fd-46e3-8aab-ae36ede04085"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 3 to 2 (request burn-llmas-1796516810)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:26:56Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-hcl62",
+                "namespace": "default",
+                "resourceVersion": "112096",
+                "uid": "938226a3-66c7-4033-8a26-ccc8d4e93b55"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 4 to 2 (request burn-llmas-1796518226)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:50:35Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-s22rk",
+                "namespace": "default",
+                "resourceVersion": "114419",
+                "uid": "05eb7801-81ed-4c96-83d9-afe4f3d33723"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 2 to 4 (request burn-llmas-1796517097)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:31:47Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-kfx65",
+                "namespace": "default",
+                "resourceVersion": "112599",
+                "uid": "63c410f3-f161-4336-b4a9-48f2bddf9dcd"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 2 to 4 (request burn-llmas-1796515808)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:10:16Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-pkm5g",
+                "namespace": "default",
+                "resourceVersion": "110436",
+                "uid": "3c0c09ae-e3e5-484e-8134-81009c054742"
+            },
+            "reason": "ScalingUp",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "eventTime": null,
+            "firstTimestamp": null,
+            "involvedObject": {
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "LLM autoscaler scaled replicas from 4 to 3 (request burn-llmas-1796516713)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:25:20Z",
+                "generateName": "llm-autoscaler-",
+                "name": "llm-autoscaler-rt4wm",
+                "namespace": "default",
+                "resourceVersion": "111935",
+                "uid": "879e0f8c-5410-41b4-9227-c4ea943f2184"
+            },
+            "reason": "ScalingDown",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "llm-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:50:25Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "108494",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:50:25Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 7 to 8",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:50:25Z",
+                "name": "burn.18ee8088b00069e8",
+                "namespace": "default",
+                "resourceVersion": "108498",
+                "uid": "c9ca941c-587e-4f9f-a2b8-58730996a729"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:58:26Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "109227",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:58:26Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 8 to 7",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:58:26Z",
+                "name": "burn.18ee80f8978c3c6c",
+                "namespace": "default",
+                "resourceVersion": "109231",
+                "uid": "3661d6f4-df93-4ba7-9d5a-5c1f0502b399"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:58:41Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "109269",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:58:41Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 7 to 6",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:58:41Z",
+                "name": "burn.18ee80fc16e3ec9a",
+                "namespace": "default",
+                "resourceVersion": "109273",
+                "uid": "913b6730-ee49-4b0a-ac63-54a4f4afb5cd"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:58:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "109313",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:58:56Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 6 to 5",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:58:56Z",
+                "name": "burn.18ee80ff96f01df4",
+                "namespace": "default",
+                "resourceVersion": "109317",
+                "uid": "8cfd613b-a8da-42a1-89e1-545f8d4422bd"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:59:11Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "109355",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:59:11Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 5 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:59:11Z",
+                "name": "burn.18ee81031697a9d9",
+                "namespace": "default",
+                "resourceVersion": "109359",
+                "uid": "5bd6f925-4452-4136-9771-06ddf01a7991"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-05T23:59:41Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "109420",
+                "uid": "ace58313-e696-4622-b353-661dde11391f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-05T23:59:41Z",
+            "message": "(combined from similar events): Scaled down replica set burn-7f664b9996 from 4 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-05T23:59:41Z",
+                "name": "burn.18ee810a15336335",
+                "namespace": "default",
+                "resourceVersion": "109424",
+                "uid": "a076d62f-f90c-41d4-ab8e-c490d23ca070"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:08:08Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "110196",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:08:08Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 0 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:08:08Z",
+                "name": "burn.18ee818013526e32",
+                "namespace": "default",
+                "resourceVersion": "110198",
+                "uid": "4485cec2-67c2-40d1-aeee-df6fbc279ccc"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:10:16Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "110434",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:10:16Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 2 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:10:16Z",
+                "name": "burn.18ee819ddff5b5c4",
+                "namespace": "default",
+                "resourceVersion": "110437",
+                "uid": "eeb03344-d6cd-4358-890e-0c113f2e14e2"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:12:11Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "110645",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:12:11Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 4 to 6",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:12:11Z",
+                "name": "burn.18ee81b894308a24",
+                "namespace": "default",
+                "resourceVersion": "110648",
+                "uid": "b92f8844-36fe-49d4-9b84-4b07f1c4105b"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:16:16Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "111044",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:16:16Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 6 to 8",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:16:16Z",
+                "name": "burn.18ee81f1ca055995",
+                "namespace": "default",
+                "resourceVersion": "111047",
+                "uid": "897022ef-1548-4615-be95-5e776fd96f11"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:21:27Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "111540",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:21:27Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 8 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:21:27Z",
+                "name": "burn.18ee823a20744f4c",
+                "namespace": "default",
+                "resourceVersion": "111543",
+                "uid": "c4495df1-a4f8-4d87-8b19-9886530dcdc5"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:25:20Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "111933",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:25:20Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 4 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:25:20Z",
+                "name": "burn.18ee82705a88f63b",
+                "namespace": "default",
+                "resourceVersion": "111936",
+                "uid": "2beb91c9-9c06-4d85-b2e2-431c46dbda8a"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:26:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "112093",
+                "uid": "4bb7a70a-d5a8-4ca3-9ad9-172c3eed0909"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:26:56Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 3 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:26:56Z",
+                "name": "burn.18ee8286c9d13e56",
+                "namespace": "default",
+                "resourceVersion": "112095",
+                "uid": "a07fc34c-0a91-4d35-98e6-4f80a4d1608e"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:29:34Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "112354",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:29:34Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 0 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:29:34Z",
+                "name": "burn.18ee82ab90fa0d9a",
+                "namespace": "default",
+                "resourceVersion": "112356",
+                "uid": "246de834-eec5-4c3c-b403-6e5a0c136413"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:31:47Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "112597",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:31:47Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 2 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:31:47Z",
+                "name": "burn.18ee82ca77b1cf50",
+                "namespace": "default",
+                "resourceVersion": "112600",
+                "uid": "c384861c-4a95-4133-ba40-d357dae3ac8c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:33:39Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "112803",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:33:39Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 4 to 6",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:33:39Z",
+                "name": "burn.18ee82e4a0d2635b",
+                "namespace": "default",
+                "resourceVersion": "112807",
+                "uid": "5f37c923-b7b2-465e-bd77-9949af4fbb7e"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:37:43Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "113198",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:37:43Z",
+            "message": "Scaled up replica set burn-7f664b9996 from 6 to 8",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:37:43Z",
+                "name": "burn.18ee831d48839ee4",
+                "namespace": "default",
+                "resourceVersion": "113201",
+                "uid": "019d8254-b0f7-40ae-ad5f-4126a3d1ab40"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:46:14Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "113974",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:46:14Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 8 to 6",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:46:14Z",
+                "name": "burn.18ee839449d856c8",
+                "namespace": "default",
+                "resourceVersion": "113977",
+                "uid": "afcfa7cd-80e5-4853-ae89-a65b5317bb36"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:48:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "114240",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:48:56Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 6 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:48:56Z",
+                "name": "burn.18ee83b9f5a895de",
+                "namespace": "default",
+                "resourceVersion": "114244",
+                "uid": "e040c8f0-ea2f-4e09-b011-0ea8ac8ee919"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T00:50:35Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "burn",
+                "namespace": "default",
+                "resourceVersion": "114417",
+                "uid": "60f48c91-ac87-4dd8-9d01-528fd1307524"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T00:50:35Z",
+            "message": "Scaled down replica set burn-7f664b9996 from 4 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T00:50:35Z",
+                "name": "burn.18ee83d1120c4872",
+                "namespace": "default",
+                "resourceVersion": "114420",
+                "uid": "4464fca5-5448-4529-9f1e-5c97b229bb9c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

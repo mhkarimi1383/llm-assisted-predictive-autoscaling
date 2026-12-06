@@ -12,7 +12,7 @@ spec:
     kind: Deployment
     name: burn
   minReplicas: 2
-  maxReplicas: 7
+  maxReplicas: 8
   metrics:
     - type: Resource
       resource:

@@ -1,0 +1,192 @@
+{
+    "apiVersion": "autoscaling.karimi.dev/v1alpha1",
+    "kind": "LLMAutoscaler",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling.karimi.dev/v1alpha1\",\"kind\":\"LLMAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"burn-llmas\",\"namespace\":\"default\"},\"spec\":{\"dryRun\":false,\"forecast\":{\"horizonSeconds\":900,\"provider\":\"builtin\"},\"llm\":{\"apiKeySecret\":{\"key\":\"key\",\"name\":\"zai-key\"},\"endpoint\":\"https://api.z.ai/api/paas/v4\",\"model\":\"glm-5.3\"},\"maxReplicas\":8,\"metrics\":{\"provider\":\"metrics-server\"},\"minReplicas\":2,\"reasoning\":{\"analystWeights\":{\"forecast\":1,\"history\":1,\"policy\":1,\"status\":1},\"confidenceThreshold\":0.6,\"quorum\":3,\"timeoutSeconds\":90},\"safety\":{\"cooldownSeconds\":30,\"maxActionsPerHour\":60,\"maxScaleDownPercent\":50,\"maxScaleUpPercent\":100,\"minStepReplicas\":1,\"observationTimeoutSeconds\":180,\"stabilizationWindowSeconds\":60,\"verificationWindowSeconds\":30},\"scaleTargetRef\":{\"kind\":\"Deployment\",\"name\":\"burn\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-06T00:30:31Z",
+        "generation": 1,
+        "name": "burn-llmas",
+        "namespace": "default",
+        "resourceVersion": "114429",
+        "uid": "c73dc2ac-91e3-4eff-999e-0e3b60457dba"
+    },
+    "spec": {
+        "dryRun": false,
+        "forecast": {
+            "horizonSeconds": 900,
+            "provider": "builtin"
+        },
+        "llm": {
+            "apiKeySecret": {
+                "key": "key",
+                "name": "zai-key"
+            },
+            "endpoint": "https://api.z.ai/api/paas/v4",
+            "model": "glm-5.3"
+        },
+        "maxReplicas": 8,
+        "metrics": {
+            "provider": "metrics-server"
+        },
+        "minReplicas": 2,
+        "reasoning": {
+            "analystWeights": {
+                "forecast": 1,
+                "history": 1,
+                "policy": 1,
+                "status": 1
+            },
+            "confidenceThreshold": 0.6,
+            "quorum": 3,
+            "tieBreak": "hold",
+            "timeoutSeconds": 90
+        },
+        "safety": {
+            "cooldownSeconds": 30,
+            "maxActionsPerHour": 60,
+            "maxScaleDownPercent": 50,
+            "maxScaleUpPercent": 100,
+            "minStepReplicas": 1,
+            "observationTimeoutSeconds": 180,
+            "stabilizationWindowSeconds": 60,
+            "verificationWindowSeconds": 30
+        },
+        "scaleTargetRef": {
+            "kind": "Deployment",
+            "name": "burn"
+        }
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-06T00:48:56Z",
+                "message": "latest decision cycle recorded",
+                "observedGeneration": 1,
+                "reason": "CycleCompleted",
+                "status": "True",
+                "type": "Ready"
+            },
+            {
+                "lastTransitionTime": "2026-12-06T00:32:32Z",
+                "message": "checked target reached and stayed healthy across the verification window",
+                "observedGeneration": 1,
+                "reason": "OperationApplied",
+                "status": "False",
+                "type": "Degraded"
+            }
+        ],
+        "currentReplicas": 2,
+        "lastAction": "SCALE_DOWN",
+        "lastCycleTime": "2026-12-06T00:50:35Z",
+        "lastRecommendation": {
+            "action": "SCALE_DOWN",
+            "aggregationSummary": "weights[HOLD=1.00, SCALE_DOWN=3.00]; votes: forecast:SCALE_DOWN@2, status:SCALE_DOWN@2, policy:HOLD@4, history:SCALE_DOWN@2",
+            "confidence": 0.7333333333333334,
+            "rationale": "CPU per pod has collapsed to 0.000136 vs requests (cpu_utilization ~0.01%) and memory is only 0.030, with trend direction 'falling' (slope -0.06/min) and forecast predicting essentially zero CPU (max 0.002) over the next 15 minutes, so 4 replicas are heavily overprovisioned. The weighted vote favored SCALE_DOWN (3.0 vs 1.0): forecast, status, and history analysts voted SCALE_DOWN, outweighing the policy analyst's HOLD; the floor of 2 preserves redundancy given a recent prior burst.",
+            "target": 2,
+            "verdict": "APPROVED",
+            "verdictReasons": [
+                "SCALE_DOWN 4 -\u003e 2 permitted by all hard constraints",
+                "prerequisites: pass",
+                "cooldown: pass",
+                "rate limit: pass",
+                "stabilization: pass",
+                "health: pass",
+                "quota: pass",
+                "feasible range: [2, 8]",
+                "bounds: pass"
+            ],
+            "votes": [
+                {
+                    "action": "SCALE_DOWN",
+                    "confidence": 0.7,
+                    "rationale": "Trend is falling (cpu_slope_per_min -0.06) and the holt-trend forecast stays near 0.001-0.002 per-pod CPU over the entire horizon, so even 2 replicas keep utilization far below 1.0.",
+                    "role": "forecast",
+                    "target": 2
+                },
+                {
+                    "action": "SCALE_DOWN",
+                    "confidence": 0.9,
+                    "rationale": "cpu_utilization is ~0.00014 of requests with cpu_limit_utilization ~4.5e-05, memory_utilization ~0.03, all 4 pods ready, and trend is falling (slope -0.06/min) with forecast near zero, so only the minimum of 2 replicas is needed.",
+                    "role": "status",
+                    "target": 2
+                },
+                {
+                    "action": "HOLD",
+                    "confidence": 0.9,
+                    "rationale": "No constraint forces movement: current_replicas=4 is within [2,8], capacity (10 cores, ~8.3GB) comfortably fits pod requests (0.5 CPU/128Mi), quota is null, and a SCALE_DOWN to 4 occurred only ~90s ago (timestamp 1796518136), so stabilization window applies. Though CPU is nearly idle, policy role defers scaling-down demand to workload analysts.",
+                    "role": "policy",
+                    "target": 4
+                },
+                {
+                    "action": "SCALE_DOWN",
+                    "confidence": 0.6,
+                    "rationale": "Recent actions show a clean up-then-down cycle (2→4→6→8→6→4) with no reversals or blocked proposals, and the sustained collapse in cpu_per_pod (0.66→~0) with no recovery in the forecast supports continuing the scale-down to the minimum of 2 rather than holding mid-range.",
+                    "role": "history",
+                    "target": 2
+                }
+            ]
+        },
+        "lastScaleTime": "2026-12-06T00:50:35Z",
+        "lastVerifiedHealthyReplicas": 4,
+        "observedGeneration": 1,
+        "pendingOperation": {
+            "action": "SCALE_DOWN",
+            "deploymentUid": "60f48c91-ac87-4dd8-9d01-528fd1307524",
+            "fromReplicas": 4,
+            "observeDeadline": "2026-12-06T00:53:35Z",
+            "opId": "op-burn-llmas-1796518235302536833",
+            "phase": "PENDING",
+            "requestId": "burn-llmas-1796518226",
+            "submittedAt": "2026-12-06T00:50:35Z",
+            "targetReplicas": 2,
+            "verifiedSince": "2026-12-06T00:50:35Z"
+        },
+        "recentActions": [
+            {
+                "action": "SCALE_UP",
+                "fromReplicas": 2,
+                "requestId": "burn-llmas-1796517097",
+                "time": "2026-12-06T00:31:47Z",
+                "toReplicas": 4
+            },
+            {
+                "action": "SCALE_UP",
+                "fromReplicas": 4,
+                "requestId": "burn-llmas-1796517212",
+                "time": "2026-12-06T00:33:39Z",
+                "toReplicas": 6
+            },
+            {
+                "action": "SCALE_UP",
+                "fromReplicas": 6,
+                "requestId": "burn-llmas-1796517455",
+                "time": "2026-12-06T00:37:43Z",
+                "toReplicas": 8
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 8,
+                "requestId": "burn-llmas-1796517966",
+                "time": "2026-12-06T00:46:14Z",
+                "toReplicas": 6
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 6,
+                "requestId": "burn-llmas-1796518129",
+                "time": "2026-12-06T00:48:56Z",
+                "toReplicas": 4
+            },
+            {
+                "action": "SCALE_DOWN",
+                "fromReplicas": 4,
+                "requestId": "burn-llmas-1796518226",
+                "time": "2026-12-06T00:50:35Z",
+                "toReplicas": 2
+            }
+        ]
+    }
+}

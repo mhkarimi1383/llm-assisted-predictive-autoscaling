@@ -159,6 +159,16 @@ type ReasoningSpec struct {
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:default=30
 	TimeoutSeconds int32 `json:"timeoutSeconds,omitempty"`
+
+	// Policy for strict-majority deadlocks in the vote (e.g. a 2-2
+	// split between scaling and HOLD). "hold" (default) keeps the safe
+	// fallback: no recommendation, no scaling. "status" adopts the
+	// status analyst's scaling decision when it is tied for the top
+	// voting weight — live-state evidence breaks the tie. The adopted
+	// decision still passes the deterministic safety engine.
+	// +kubebuilder:validation:Enum=hold;status
+	// +kubebuilder:default=hold
+	TieBreak string `json:"tieBreak,omitempty"`
 }
 
 // MetricsSpec selects the provider used for current utilization
@@ -177,15 +187,22 @@ type MetricsSpec struct {
 // ForecastSpec selects the workload forecast provider used as the
 // predictive input of the control cycle.
 type ForecastSpec struct {
-	// Forecast provider: "stub" generates a synthetic demand curve
-	// (useful for demos), "rest" fetches predictions from an external
-	// HTTP service.
-	// +kubebuilder:validation:Enum=stub;rest
-	// +kubebuilder:default=stub
+	// Forecast provider: "builtin" extrapolates the workload's own
+	// recent utilization history with a Holt linear-trend model (no
+	// external service required; "stub" is a deprecated alias),
+	// "rest" fetches predictions from an external HTTP service.
+	// +kubebuilder:validation:Enum=builtin;stub;rest
+	// +kubebuilder:default=builtin
 	Provider string `json:"provider,omitempty"`
 
 	// Predictor URL, used when provider is "rest".
 	RESTURL string `json:"restUrl,omitempty"`
+
+	// Forecast horizon in seconds for the builtin provider.
+	// +kubebuilder:validation:Minimum=60
+	// +kubebuilder:validation:Maximum=86400
+	// +kubebuilder:default=900
+	HorizonSeconds int32 `json:"horizonSeconds,omitempty"`
 }
 
 // ScaleTargetRef identifies the workload being scaled. Only

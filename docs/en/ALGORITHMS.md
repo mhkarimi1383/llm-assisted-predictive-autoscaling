@@ -15,10 +15,24 @@ what remains design-only.
 | Algorithm | v1 status |
 | --- | --- |
 | 1 — Control cycle | Implemented: exclusive per-workload scaling ownership via a Lease (expired leases are taken over through the recovery protocol), pending-operation observation before any new cycle, one bounded step per cycle, hold-only fallback |
-| 2 — Decision snapshot | Implemented (`GetWorkloadSnapshot`; identity and desired-replica validation, metrics-server and Prometheus metric providers, stub and REST forecast providers, node capacity, namespace quota, and declared pod requests; reads are staged — state, then metrics, then forecast — within the cycle deadline rather than fully parallel) |
+| 2 — Decision snapshot | Implemented (`GetWorkloadSnapshot`; identity and desired-replica validation, metrics-server and Prometheus metric providers, node capacity, namespace quota, declared pod requests/limits, per-pod utilization (vs requests and limits), the recent observation history with a trend summary, and the forecast; reads are staged — state, then metrics, then forecast — within the cycle deadline rather than fully parallel) |
+
+The default forecast provider is `builtin`: the Data Acquisition service keeps an
+in-memory observation history per workload (each snapshot plus a 10 s background
+collector; duplicate measurements within one metrics scrape window are dropped),
+and extrapolates the per-pod CPU series with a **Holt linear-trend model** over
+the last 15 minutes. Samples at ≥ 90 % of the per-pod CPU limit are
+**censored** (replaced by the one-step prediction) so a saturation plateau
+cannot pull the trend down to the measurement ceiling just as capacity runs
+out. With fewer than three samples the provider degrades to persistence (flat
+forecast, method `persistence`, low confidence). Every forecast carries a
+`forecast_method` and a self-assessed `forecast_confidence` (tracking error,
+censoring fraction, and history length) that the forecast analyst weighs. The
+`rest` provider forwards an external predictor's points unchanged; `stub` is a
+deprecated alias for `builtin`.
 | 3 — Validated model result | Implemented (`multi_agent_reasoning/validation.py`; JSON contract, truncation, direction, bounds, and confidence checks, in-band transport errors, abstentions) |
-| 4 — Parallel analysts | Implemented (forecast, status, policy, history in parallel with a shared deadline; role evidence abstentions; the history analyst votes HOLD only on a detected direction reversal and abstains otherwise) |
-| 5 — Voting and synthesis | Implemented (`multi_agent_reasoning/aggregation.py`; weighted majority, weighted median, min(support, mean confidence), synthesizer with deterministic fallback) |
+| 4 — Parallel analysts | Implemented (forecast, status, policy, history in parallel with a shared deadline; role evidence abstentions; the forecast analyst cross-checks the forecast series against the fresher history/trend evidence and its `forecast_confidence`; the history analyst votes HOLD only on a detected direction reversal and abstains otherwise) |
+| 5 — Voting and synthesis | Implemented (`multi_agent_reasoning/aggregation.py`; weighted majority, weighted median, min(support, mean confidence), synthesizer with deterministic fallback, config-selectable status tie-break for majority deadlocks — verified in load test round 2c) |
 | 6 — Deterministic safety | Implemented v1.1 subset (`safety_policy/engine.go`; bounds, cooldown, rate limit, downscale stabilization, percentage limits with strict floor rounding, the `minStepReplicas` minimum-step policy choice, clamping, downscale health check, namespace pods quota, node-capacity fit for scale-up using peak (overlapping old and new pods) demand against node allocatable). Remaining deferred: per-service capacity models and scheduling-constraint detail |
 | 7 — Checked execution | Implemented v1.1 (`scaling_executor/`; Scale subresource with version condition, dry-run, K8s events; action-budget reservation persisted as a pending operation in the resource status before any write, released on definitive failure and reconciled on transport-level uncertainty) |
 | 8 — Fallback selection | Hold-only fallback implemented; the HPA-style metric recommendation is design-only |
@@ -406,6 +420,17 @@ Weights depend on configured roles, rather than being set by the model. The
 support score measures agreement among valid participants; quorum limits the
 effect of missing participants. Agreement and self-reported confidence require
 empirical evaluation and cannot substitute for safety checks.
+
+**Tie-break policy (implemented, config-selectable).** A strict-majority rule
+deadlocks when the vote splits evenly — observed in load testing with four
+equally-weighted voters (status + history: SCALE_UP against forecast + policy:
+HOLD during a saturation spike), freezing the controller at 2 replicas through
+the entire event. The `reasoning.tieBreak` CR field selects the resolution:
+`hold` (default) keeps the safe fallback; `status` adopts the status analyst's
+scaling decision when its action is tied for the top voting weight — live
+cluster state is the most grounded evidence available, and the adopted
+decision still passes the deterministic safety engine (Algorithm 6) before
+anything is written. Load test round 2c verified this end-to-end.
 
 ## Algorithm 6: Deterministic safety evaluation
 

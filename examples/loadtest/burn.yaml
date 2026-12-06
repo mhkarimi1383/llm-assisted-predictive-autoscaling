@@ -27,8 +27,8 @@ spec:
             - name: BURN_MS
               value: "50"
           resources:
-            requests: { cpu: 500m, memory: 64Mi }
-            limits: { cpu: 1500m, memory: 256Mi }
+            requests: { cpu: 500m, memory: 128Mi }
+            limits: { cpu: 1500m, memory: 512Mi }
           readinessProbe:
             httpGet: { path: /healthz, port: 8080 }
             initialDelaySeconds: 2

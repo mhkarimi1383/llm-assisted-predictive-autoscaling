@@ -3,6 +3,7 @@
 //
 //   -schedule "0:10,120:40,300:40,540:10"   t(seconds):rps pairs, linear ramp
 //   -duration 720                            total seconds (clips schedule)
+//   -peak-start 480 -peak-end 600            summary "peak" window (load-relative)
 //   -workers 64 -timeout 5s -out per-second JSONL, -summary summary JSON
 package main
 
@@ -83,6 +84,8 @@ func main() {
 	dur := flag.Float64("duration", 720, "seconds")
 	workers := flag.Int("workers", 64, "concurrent workers")
 	timeout := flag.Duration("timeout", 10*time.Second, "per-request timeout")
+	peakStart := flag.Float64("peak-start", 480, "summary peak window start (load-relative seconds)")
+	peakEnd := flag.Float64("peak-end", 600, "summary peak window end (load-relative seconds)")
 	out := flag.String("out", "persecond.jsonl", "per-second JSONL")
 	summary := flag.String("summary", "summary.json", "summary JSON")
 	flag.Parse()
@@ -176,17 +179,17 @@ func main() {
 		lats := perSec[s]
 		stats := pct(lats, []float64{0.5, 0.95, 0.99})
 		enc.Encode(map[string]any{
-			"t": s, "rps": len(lats), "errors": errs[s],
+			"t": s, "ts": start.Unix() + int64(s), "rps": len(lats), "errors": errs[s],
 			"p50": round(stats[0]), "p95": round(stats[1]), "p99": round(stats[2]),
 			"avg": round(avg(lats)),
 		})
 	}
 
-	// overall + peak window (300–540 s)
+	// overall + peak window (load-relative, via -peak-start/-peak-end)
 	peak := make([]float64, 0)
 	peakErrs := 0
 	for _, r := range recs {
-		if r.t >= 300 && r.t < 540 {
+		if r.t >= *peakStart && r.t < *peakEnd {
 			if r.ok {
 				peak = append(peak, r.lat)
 			} else {
@@ -211,6 +214,8 @@ func main() {
 		"peak_p50": pctOf(peak, 0.5), "peak_p95": pctOf(peak, 0.95),
 		"peak_p99": pctOf(peak, 0.99), "peak_avg": avg(peak),
 		"peak_errors": peakErrs,
+		"peak_window": []float64{*peakStart, *peakEnd},
+		"start_epoch": start.Unix(),
 	}
 	sf, _ := os.Create(*summary)
 	defer sf.Close()

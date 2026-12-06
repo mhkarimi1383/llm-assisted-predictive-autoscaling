@@ -5,17 +5,14 @@
             "apiVersion": "v1",
             "kind": "Pod",
             "metadata": {
-                "annotations": {
-                    "kubectl.kubernetes.io/restartedAt": "2026-11-23T18:21:44Z"
-                },
-                "creationTimestamp": "2026-11-23T18:22:00Z",
-                "generateName": "burn-86d79fc9fc-",
+                "creationTimestamp": "2026-12-05T23:25:39Z",
+                "generateName": "burn-7f664b9996-",
                 "generation": 1,
                 "labels": {
                     "app": "burn",
-                    "pod-template-hash": "86d79fc9fc"
+                    "pod-template-hash": "7f664b9996"
                 },
-                "name": "burn-86d79fc9fc-4gkhq",
+                "name": "burn-7f664b9996-4tng2",
                 "namespace": "default",
                 "ownerReferences": [
                     {
@@ -23,12 +20,12 @@
                         "blockOwnerDeletion": true,
                         "controller": true,
                         "kind": "ReplicaSet",
-                        "name": "burn-86d79fc9fc",
-                        "uid": "737b6db3-5d7c-4d64-8def-a4fe324a3f68"
+                        "name": "burn-7f664b9996",
+                        "uid": "a8f9c195-62ab-45c0-bb99-61a8a499b69a"
                     }
                 ],
-                "resourceVersion": "48343",
-                "uid": "7acd5de6-be53-4b2e-98bc-60ff9530c550"
+                "resourceVersion": "106226",
+                "uid": "52f6e4b5-402a-44ee-8b33-63e48ddb581f"
             },
             "spec": {
                 "containers": [
@@ -63,11 +60,11 @@
                         "resources": {
                             "limits": {
                                 "cpu": "1500m",
-                                "memory": "256Mi"
+                                "memory": "512Mi"
                             },
                             "requests": {
                                 "cpu": "500m",
-                                "memory": "64Mi"
+                                "memory": "128Mi"
                             }
                         },
                         "terminationMessagePath": "/dev/termination-log",
@@ -75,7 +72,7 @@
                         "volumeMounts": [
                             {
                                 "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
-                                "name": "kube-api-access-kmdjx",
+                                "name": "kube-api-access-5g9zw",
                                 "readOnly": true
                             }
                         ]
@@ -108,7 +105,7 @@
                 ],
                 "volumes": [
                     {
-                        "name": "kube-api-access-kmdjx",
+                        "name": "kube-api-access-5g9zw",
                         "projected": {
                             "defaultMode": 420,
                             "sources": [
@@ -150,40 +147,40 @@
             "status": {
                 "allocatedResources": {
                     "cpu": "500m",
-                    "memory": "64Mi"
+                    "memory": "128Mi"
                 },
                 "conditions": [
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:22:03Z",
+                        "lastTransitionTime": "2026-12-05T23:25:40Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "PodReadyToStartContainers"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:22:01Z",
+                        "lastTransitionTime": "2026-12-05T23:25:39Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "Initialized"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:22:15Z",
+                        "lastTransitionTime": "2026-12-05T23:25:42Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "Ready"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:22:15Z",
+                        "lastTransitionTime": "2026-12-05T23:25:42Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "ContainersReady"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:22:01Z",
+                        "lastTransitionTime": "2026-12-05T23:25:39Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "PodScheduled"
@@ -193,29 +190,29 @@
                     {
                         "allocatedResources": {
                             "cpu": "500m",
-                            "memory": "64Mi"
+                            "memory": "128Mi"
                         },
-                        "containerID": "containerd://a3484fcc2eb20d1b862aa266f26154263ddfc59a4ca25e67b1277f531f7bdde9",
+                        "containerID": "containerd://dd7545faa06415383510c66c9684b2abb4e371331fdb16310260408841125712",
                         "image": "docker.io/library/burn-app:dev",
-                        "imageID": "docker.io/library/import-2026-11-23@sha256:2d5268c7f4da883b3a81e7fe5d11af78c6b545e79c147d5b204fabde3e8e415a",
+                        "imageID": "docker.io/library/import-2026-12-05@sha256:720a8b4b1d424e40f4b9520e394d44116ab0a84992eb88da864f39aeaf11c81f",
                         "lastState": {},
                         "name": "app",
                         "ready": true,
                         "resources": {
                             "limits": {
                                 "cpu": "1500m",
-                                "memory": "256Mi"
+                                "memory": "512Mi"
                             },
                             "requests": {
                                 "cpu": "500m",
-                                "memory": "64Mi"
+                                "memory": "128Mi"
                             }
                         },
                         "restartCount": 0,
                         "started": true,
                         "state": {
                             "running": {
-                                "startedAt": "2026-11-23T18:22:04Z"
+                                "startedAt": "2026-12-05T23:25:40Z"
                             }
                         },
                         "user": {
@@ -240,7 +237,7 @@
                         "volumeMounts": [
                             {
                                 "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
-                                "name": "kube-api-access-kmdjx",
+                                "name": "kube-api-access-5g9zw",
                                 "readOnly": true,
                                 "recursiveReadOnly": "Disabled"
                             }
@@ -255,41 +252,38 @@
                 ],
                 "observedGeneration": 1,
                 "phase": "Running",
-                "podIP": "10.244.0.17",
+                "podIP": "10.244.0.41",
                 "podIPs": [
                     {
-                        "ip": "10.244.0.17"
+                        "ip": "10.244.0.41"
                     }
                 ],
                 "qosClass": "Burstable",
                 "resources": {
                     "limits": {
                         "cpu": "1500m",
-                        "memory": "256Mi"
+                        "memory": "512Mi"
                     },
                     "requests": {
                         "cpu": "489m",
-                        "memory": "64Mi"
+                        "memory": "128Mi"
                     }
                 },
-                "startTime": "2026-11-23T18:22:01Z"
+                "startTime": "2026-12-05T23:25:39Z"
             }
         },
         {
             "apiVersion": "v1",
             "kind": "Pod",
             "metadata": {
-                "annotations": {
-                    "kubectl.kubernetes.io/restartedAt": "2026-11-23T18:21:44Z"
-                },
-                "creationTimestamp": "2026-11-23T18:21:44Z",
-                "generateName": "burn-86d79fc9fc-",
+                "creationTimestamp": "2026-12-05T23:25:39Z",
+                "generateName": "burn-7f664b9996-",
                 "generation": 1,
                 "labels": {
                     "app": "burn",
-                    "pod-template-hash": "86d79fc9fc"
+                    "pod-template-hash": "7f664b9996"
                 },
-                "name": "burn-86d79fc9fc-q6t5z",
+                "name": "burn-7f664b9996-rtkps",
                 "namespace": "default",
                 "ownerReferences": [
                     {
@@ -297,12 +291,12 @@
                         "blockOwnerDeletion": true,
                         "controller": true,
                         "kind": "ReplicaSet",
-                        "name": "burn-86d79fc9fc",
-                        "uid": "737b6db3-5d7c-4d64-8def-a4fe324a3f68"
+                        "name": "burn-7f664b9996",
+                        "uid": "a8f9c195-62ab-45c0-bb99-61a8a499b69a"
                     }
                 ],
-                "resourceVersion": "48271",
-                "uid": "12516d9d-0c18-4563-89ff-a7152eb3e4bc"
+                "resourceVersion": "106243",
+                "uid": "718225fd-6b48-42c6-8c58-646fd376472b"
             },
             "spec": {
                 "containers": [
@@ -337,11 +331,11 @@
                         "resources": {
                             "limits": {
                                 "cpu": "1500m",
-                                "memory": "256Mi"
+                                "memory": "512Mi"
                             },
                             "requests": {
                                 "cpu": "500m",
-                                "memory": "64Mi"
+                                "memory": "128Mi"
                             }
                         },
                         "terminationMessagePath": "/dev/termination-log",
@@ -349,7 +343,7 @@
                         "volumeMounts": [
                             {
                                 "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
-                                "name": "kube-api-access-xmckk",
+                                "name": "kube-api-access-zc2cf",
                                 "readOnly": true
                             }
                         ]
@@ -382,7 +376,7 @@
                 ],
                 "volumes": [
                     {
-                        "name": "kube-api-access-xmckk",
+                        "name": "kube-api-access-zc2cf",
                         "projected": {
                             "defaultMode": 420,
                             "sources": [
@@ -424,40 +418,40 @@
             "status": {
                 "allocatedResources": {
                     "cpu": "500m",
-                    "memory": "64Mi"
+                    "memory": "128Mi"
                 },
                 "conditions": [
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:21:44Z",
+                        "lastTransitionTime": "2026-12-05T23:25:40Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "PodReadyToStartContainers"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:21:44Z",
+                        "lastTransitionTime": "2026-12-05T23:25:39Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "Initialized"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:21:59Z",
+                        "lastTransitionTime": "2026-12-05T23:25:51Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "Ready"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:21:59Z",
+                        "lastTransitionTime": "2026-12-05T23:25:51Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "ContainersReady"
                     },
                     {
                         "lastProbeTime": null,
-                        "lastTransitionTime": "2026-11-23T18:21:44Z",
+                        "lastTransitionTime": "2026-12-05T23:25:39Z",
                         "observedGeneration": 1,
                         "status": "True",
                         "type": "PodScheduled"
@@ -467,29 +461,29 @@
                     {
                         "allocatedResources": {
                             "cpu": "500m",
-                            "memory": "64Mi"
+                            "memory": "128Mi"
                         },
-                        "containerID": "containerd://abb862f2e005996838be0373b6e30ac5a9b8065d11814a4d305a9dc6aa2412da",
+                        "containerID": "containerd://29fc0ae04226cf89bb9d44680f081eecec88cf44da6f27702043083d6af591f8",
                         "image": "docker.io/library/burn-app:dev",
-                        "imageID": "docker.io/library/import-2026-11-23@sha256:2d5268c7f4da883b3a81e7fe5d11af78c6b545e79c147d5b204fabde3e8e415a",
+                        "imageID": "docker.io/library/import-2026-12-05@sha256:720a8b4b1d424e40f4b9520e394d44116ab0a84992eb88da864f39aeaf11c81f",
                         "lastState": {},
                         "name": "app",
                         "ready": true,
                         "resources": {
                             "limits": {
                                 "cpu": "1500m",
-                                "memory": "256Mi"
+                                "memory": "512Mi"
                             },
                             "requests": {
                                 "cpu": "500m",
-                                "memory": "64Mi"
+                                "memory": "128Mi"
                             }
                         },
                         "restartCount": 0,
                         "started": true,
                         "state": {
                             "running": {
-                                "startedAt": "2026-11-23T18:21:48Z"
+                                "startedAt": "2026-12-05T23:25:40Z"
                             }
                         },
                         "user": {
@@ -514,7 +508,7 @@
                         "volumeMounts": [
                             {
                                 "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
-                                "name": "kube-api-access-xmckk",
+                                "name": "kube-api-access-zc2cf",
                                 "readOnly": true,
                                 "recursiveReadOnly": "Disabled"
                             }
@@ -529,24 +523,24 @@
                 ],
                 "observedGeneration": 1,
                 "phase": "Running",
-                "podIP": "10.244.0.16",
+                "podIP": "10.244.0.42",
                 "podIPs": [
                     {
-                        "ip": "10.244.0.16"
+                        "ip": "10.244.0.42"
                     }
                 ],
                 "qosClass": "Burstable",
                 "resources": {
                     "limits": {
                         "cpu": "1500m",
-                        "memory": "256Mi"
+                        "memory": "512Mi"
                     },
                     "requests": {
                         "cpu": "489m",
-                        "memory": "64Mi"
+                        "memory": "128Mi"
                     }
                 },
-                "startTime": "2026-11-23T18:21:44Z"
+                "startTime": "2026-12-05T23:25:39Z"
             }
         }
     ],

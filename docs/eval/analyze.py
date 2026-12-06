@@ -1,12 +1,27 @@
 #!/usr/bin/env python3
 """analyze.py — compute the evaluation rubric metrics for one experiment
-mode directory (samples.csv, summary.json, pods/events finals) and print
-a Markdown-ready block. Usage: analyze.py <data-dir> <label>."""
+mode directory (samples.csv, summary.json, persecond.jsonl, pods/events
+finals) and print a Markdown-ready JSON block.
 
+All peak-window figures are reported on the LOAD clock (seconds since
+the load generator started). The sampler starts before the load, so
+sample rows are shifted by the measured clock offset: the difference
+between the load generator's start epoch (persecond.jsonl "ts" of t=0,
+written by loadgen >= v2) and the first sampler timestamp. Data from
+older generators without "ts" is analyzed unshifted.
+
+Usage:
+    analyze.py <mode-dir> <label> [--peak-start S] [--peak-end S]
+"""
+
+import argparse
 import csv
 import json
 import os
 import sys
+
+PEAK_WINDOW = (480, 600)  # overridden via --peak-start/--peak-end
+
 
 def load(mode_dir):
     d = {}
@@ -23,54 +38,78 @@ def load(mode_dir):
                 d[name.split(".")[0]] = json.load(f)
     return d
 
+
 def main(mode_dir, label):
     d = load(mode_dir)
     s = d["summary"]
     samples = d["samples"]
+    persec = d["persec"]
+    if not samples:
+        print(json.dumps({"label": label, "error": "no samples"}, indent=2))
+        return
     t0 = int(samples[0]["time"])
+    peak_start, peak_end = PEAK_WINDOW
+
+    # Sampler → load clock offset: seconds of samples taken before the
+    # load started (reset sleep + build time). 0 when the generator did
+    # not record its start epoch.
+    ts0 = persec[0].get("ts") if persec else None
+    offset = int(ts0 - t0) if ts0 else 0
+    rel = lambda r: (int(r["time"]) - t0) - offset  # load-relative seconds
 
     # replica timeline stats
     specs = [int(r["spec_replicas"]) for r in samples]
-    peak_start, peak_end = 120, 300  # sustained 40 rps window (measured)
-    # samples begin when the sampler starts (~load start); approximate by
-    # relative index: sampler ran 10 s ticks over ~720 s
-    peak_rows = [r for r in samples if peak_start <= int(r["time"]) - t0 < peak_end]
+    peak_rows = [r for r in samples if peak_start <= rel(r) < peak_end]
     peak_specs = [int(r["spec_replicas"]) for r in peak_rows] or specs
     peak_cpu = [float(r["cpu_milli"]) for r in peak_rows]
     peak_pct = [float(r["cpu_pct_of_requests"]) for r in peak_rows if r["cpu_pct_of_requests"]]
     peak_mem = [float(r["mem_mib"]) for r in peak_rows if r["mem_mib"]]
 
-    # scaling reaction: first sample where spec > baseline(2) after ramp start
+    # scaling reaction: first sample where spec > baseline(2) after peak start
     react = None
     for r in samples:
-        rel = int(r["time"]) - t0
-        if rel >= peak_start and int(r["spec_replicas"]) > 2:
-            react = rel - peak_start
+        rl = rel(r)
+        if rl >= peak_start and int(r["spec_replicas"]) > 2:
+            react = rl - peak_start
             break
 
     # provisioned CPU-seconds: replicas × request(500m=0.5 core) × 10 s
     prov = sum(int(r["spec_replicas"]) for r in samples) * 0.5 * 10
 
-    # pod startup times (creation → PodReady) from pods-final.json
+    # pod startup times (creation → PodReady) from pods-final.json,
+    # counted only for pods created at or after this run's reset: the
+    # list otherwise includes leftovers from earlier experiments.
+    run_start = s.get("start_epoch")
     startups = []
     pods = d.get("pods-final", {})
     for p in pods.get("items", []):
         created = p["metadata"]["creationTimestamp"]
+        from datetime import datetime, timezone
+        fmt = "%Y-%m-%dT%H:%M:%SZ"
+        # k8s timestamps are UTC; interpret them as UTC, not host-local.
+        created_ts = datetime.strptime(created, fmt).replace(tzinfo=timezone.utc).timestamp()
+        if run_start and created_ts < run_start - 300:
+            continue  # pod predates this run's reset
         for c in p.get("status", {}).get("conditions", []):
             if c["type"] == "Ready" and c["status"] == "True":
-                from datetime import datetime
-                fmt = "%Y-%m-%dT%H:%M:%SZ"
-                delta = (datetime.strptime(c["lastTransitionTime"], fmt)
-                         - datetime.strptime(created, fmt)).total_seconds()
-                startups.append(delta)
+                ready_ts = datetime.strptime(
+                    c["lastTransitionTime"], fmt).replace(tzinfo=timezone.utc).timestamp()
+                startups.append(ready_ts - created_ts)
 
+    window = peak_end - peak_start
+    peak_p95 = s.get("peak_p95", 0)
+    peak_p99 = s.get("peak_p99", 0)
     out = {
         "label": label,
-        "peak_p95_ms": round(s["peak_p95"] * 1000, 1),
-        "peak_p99_ms": round(s["peak_p99"] * 1000, 1),
-        "peak_avg_ms": round(s["peak_avg"] * 1000, 1),
-        "peak_served_rps": round(sum(x["rps"] for x in d["persec"] if 120 <= x["t"] < 300) / 180, 1),
+        "clock_offset_s": offset,
+        "peak_window_s": [peak_start, peak_end],
+        "peak_p95_ms": round(peak_p95 * 1000, 1),
+        "peak_p99_ms": round(s.get("peak_p99", 0) * 1000, 1),
+        "peak_avg_ms": round(s.get("peak_avg", 0) * 1000, 1),
+        "peak_served_rps": round(sum(x["rps"] for x in persec
+                                     if peak_start <= x["t"] < peak_end) / window, 1),
         "error_rate_pct": round(s["errors"] / max(1, s["total_requests"]) * 100, 3),
+        "peak_errors": s.get("peak_errors"),
         "peak_cpu_milli_avg": round(sum(peak_cpu) / max(1, len(peak_cpu)), 0),
         "peak_cpu_pct_of_requests": round(sum(peak_pct) / max(1, len(peak_pct)), 1) if peak_pct else None,
         "peak_mem_mib_avg": round(sum(peak_mem) / max(1, len(peak_mem)), 1) if peak_mem else None,
@@ -83,5 +122,13 @@ def main(mode_dir, label):
     }
     print(json.dumps(out, indent=2))
 
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode_dir")
+    ap.add_argument("label")
+    ap.add_argument("--peak-start", type=float, default=480)
+    ap.add_argument("--peak-end", type=float, default=600)
+    args = ap.parse_args()
+    PEAK_WINDOW = (args.peak_start, args.peak_end)
+    main(args.mode_dir, args.label)

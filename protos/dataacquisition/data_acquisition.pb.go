@@ -336,7 +336,7 @@ type WorkloadSnapshotRequest struct {
 	ForecastHorizonSeconds int32                  `protobuf:"varint,3,opt,name=forecast_horizon_seconds,json=forecastHorizonSeconds,proto3" json:"forecast_horizon_seconds,omitempty"` // Requested forecast horizon; 0 = provider default
 	MetricsProvider        string                 `protobuf:"bytes,4,opt,name=metrics_provider,json=metricsProvider,proto3" json:"metrics_provider,omitempty"`                         // "metrics-server" | "prometheus"; empty = service default
 	PrometheusUrl          string                 `protobuf:"bytes,5,opt,name=prometheus_url,json=prometheusUrl,proto3" json:"prometheus_url,omitempty"`                               // Prometheus base URL when metrics_provider is prometheus
-	ForecastProvider       string                 `protobuf:"bytes,6,opt,name=forecast_provider,json=forecastProvider,proto3" json:"forecast_provider,omitempty"`                      // "stub" | "rest"; empty = service default
+	ForecastProvider       string                 `protobuf:"bytes,6,opt,name=forecast_provider,json=forecastProvider,proto3" json:"forecast_provider,omitempty"`                      // "builtin" (alias: "stub") | "rest"; empty = service default
 	ForecastUrl            string                 `protobuf:"bytes,7,opt,name=forecast_url,json=forecastUrl,proto3" json:"forecast_url,omitempty"`                                     // Predictor URL when forecast_provider is rest
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -421,36 +421,277 @@ func (x *WorkloadSnapshotRequest) GetForecastUrl() string {
 	return ""
 }
 
+// One recent observed sample of the target workload (Algorithm 2
+// observation history). Utilization values are fractions of the
+// per-pod requests; negative means unknown.
+type HistoryPoint struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Timestamp     int64                  `protobuf:"varint,1,opt,name=timestamp,proto3" json:"timestamp,omitempty"`                     // Unix timestamp in seconds
+	CpuPerPod     float64                `protobuf:"fixed64,2,opt,name=cpu_per_pod,json=cpuPerPod,proto3" json:"cpu_per_pod,omitempty"` // Per-pod CPU usage as fraction of its request
+	MemPerPod     float64                `protobuf:"fixed64,3,opt,name=mem_per_pod,json=memPerPod,proto3" json:"mem_per_pod,omitempty"` // Per-pod memory usage as fraction of its request
+	ReadyReplicas int32                  `protobuf:"varint,4,opt,name=ready_replicas,json=readyReplicas,proto3" json:"ready_replicas,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HistoryPoint) Reset() {
+	*x = HistoryPoint{}
+	mi := &file_data_acquisition_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HistoryPoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HistoryPoint) ProtoMessage() {}
+
+func (x *HistoryPoint) ProtoReflect() protoreflect.Message {
+	mi := &file_data_acquisition_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HistoryPoint.ProtoReflect.Descriptor instead.
+func (*HistoryPoint) Descriptor() ([]byte, []int) {
+	return file_data_acquisition_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *HistoryPoint) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *HistoryPoint) GetCpuPerPod() float64 {
+	if x != nil {
+		return x.CpuPerPod
+	}
+	return 0
+}
+
+func (x *HistoryPoint) GetMemPerPod() float64 {
+	if x != nil {
+		return x.MemPerPod
+	}
+	return 0
+}
+
+func (x *HistoryPoint) GetReadyReplicas() int32 {
+	if x != nil {
+		return x.ReadyReplicas
+	}
+	return 0
+}
+
+// Trend statistics over the recent observation window, computed by
+// the service so analysts do not derive them from the raw series.
+type TrendSummary struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PointCount     int32                  `protobuf:"varint,1,opt,name=point_count,json=pointCount,proto3" json:"point_count,omitempty"`
+	WindowSeconds  float64                `protobuf:"fixed64,2,opt,name=window_seconds,json=windowSeconds,proto3" json:"window_seconds,omitempty"` // Time span of the included points
+	CpuPerPodFirst float64                `protobuf:"fixed64,3,opt,name=cpu_per_pod_first,json=cpuPerPodFirst,proto3" json:"cpu_per_pod_first,omitempty"`
+	CpuPerPodLast  float64                `protobuf:"fixed64,4,opt,name=cpu_per_pod_last,json=cpuPerPodLast,proto3" json:"cpu_per_pod_last,omitempty"`
+	CpuPerPodMin   float64                `protobuf:"fixed64,5,opt,name=cpu_per_pod_min,json=cpuPerPodMin,proto3" json:"cpu_per_pod_min,omitempty"`
+	CpuPerPodMax   float64                `protobuf:"fixed64,6,opt,name=cpu_per_pod_max,json=cpuPerPodMax,proto3" json:"cpu_per_pod_max,omitempty"`
+	CpuPerPodAvg   float64                `protobuf:"fixed64,7,opt,name=cpu_per_pod_avg,json=cpuPerPodAvg,proto3" json:"cpu_per_pod_avg,omitempty"`
+	CpuSlopePerMin float64                `protobuf:"fixed64,8,opt,name=cpu_slope_per_min,json=cpuSlopePerMin,proto3" json:"cpu_slope_per_min,omitempty"` // Least-squares slope of cpu_per_pod per minute
+	Direction      string                 `protobuf:"bytes,9,opt,name=direction,proto3" json:"direction,omitempty"`                                       // "rising" | "falling" | "stable"
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TrendSummary) Reset() {
+	*x = TrendSummary{}
+	mi := &file_data_acquisition_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TrendSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TrendSummary) ProtoMessage() {}
+
+func (x *TrendSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_data_acquisition_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TrendSummary.ProtoReflect.Descriptor instead.
+func (*TrendSummary) Descriptor() ([]byte, []int) {
+	return file_data_acquisition_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TrendSummary) GetPointCount() int32 {
+	if x != nil {
+		return x.PointCount
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetWindowSeconds() float64 {
+	if x != nil {
+		return x.WindowSeconds
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuPerPodFirst() float64 {
+	if x != nil {
+		return x.CpuPerPodFirst
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuPerPodLast() float64 {
+	if x != nil {
+		return x.CpuPerPodLast
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuPerPodMin() float64 {
+	if x != nil {
+		return x.CpuPerPodMin
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuPerPodMax() float64 {
+	if x != nil {
+		return x.CpuPerPodMax
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuPerPodAvg() float64 {
+	if x != nil {
+		return x.CpuPerPodAvg
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetCpuSlopePerMin() float64 {
+	if x != nil {
+		return x.CpuSlopePerMin
+	}
+	return 0
+}
+
+func (x *TrendSummary) GetDirection() string {
+	if x != nil {
+		return x.Direction
+	}
+	return ""
+}
+
+// Declared container limits per pod (the saturation reference the
+// requests-based utilization cannot show).
+type PodLimits struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CpuCores      float64                `protobuf:"fixed64,1,opt,name=cpu_cores,json=cpuCores,proto3" json:"cpu_cores,omitempty"`          // Sum of container CPU limits per pod
+	MemoryBytes   float64                `protobuf:"fixed64,2,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"` // Sum of container memory limits per pod
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PodLimits) Reset() {
+	*x = PodLimits{}
+	mi := &file_data_acquisition_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PodLimits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PodLimits) ProtoMessage() {}
+
+func (x *PodLimits) ProtoReflect() protoreflect.Message {
+	mi := &file_data_acquisition_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PodLimits.ProtoReflect.Descriptor instead.
+func (*PodLimits) Descriptor() ([]byte, []int) {
+	return file_data_acquisition_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PodLimits) GetCpuCores() float64 {
+	if x != nil {
+		return x.CpuCores
+	}
+	return 0
+}
+
+func (x *PodLimits) GetMemoryBytes() float64 {
+	if x != nil {
+		return x.MemoryBytes
+	}
+	return 0
+}
+
 // Decision snapshot consumed by the multi-agent reasoning engine.
 // Utilization values are fractions of requests (0..1); negative
 // means unknown. Error fields are empty when a source succeeded.
 type WorkloadSnapshot struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	Namespace          string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	ResourceName       string                 `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
-	ObservedAt         int64                  `protobuf:"varint,3,opt,name=observed_at,json=observedAt,proto3" json:"observed_at,omitempty"`                // Unix timestamp in seconds
-	ResourceVersion    string                 `protobuf:"bytes,4,opt,name=resource_version,json=resourceVersion,proto3" json:"resource_version,omitempty"`  // resourceVersion of the target at read time
-	DesiredReplicas    int32                  `protobuf:"varint,5,opt,name=desired_replicas,json=desiredReplicas,proto3" json:"desired_replicas,omitempty"` // spec.replicas of the target
-	ReadyReplicas      int32                  `protobuf:"varint,6,opt,name=ready_replicas,json=readyReplicas,proto3" json:"ready_replicas,omitempty"`
-	ObservedGeneration int64                  `protobuf:"varint,7,opt,name=observed_generation,json=observedGeneration,proto3" json:"observed_generation,omitempty"` // metadata.generation of the target
-	Pods               *PodStatusSummary      `protobuf:"bytes,8,opt,name=pods,proto3" json:"pods,omitempty"`
-	CpuUtilization     float64                `protobuf:"fixed64,9,opt,name=cpu_utilization,json=cpuUtilization,proto3" json:"cpu_utilization,omitempty"`           // Fraction of requests; negative = unknown
-	MemoryUtilization  float64                `protobuf:"fixed64,10,opt,name=memory_utilization,json=memoryUtilization,proto3" json:"memory_utilization,omitempty"` // Fraction of requests; negative = unknown
-	Forecast           []*ForecastPoint       `protobuf:"bytes,11,rep,name=forecast,proto3" json:"forecast,omitempty"`
-	ForecastProvider   string                 `protobuf:"bytes,12,opt,name=forecast_provider,json=forecastProvider,proto3" json:"forecast_provider,omitempty"`
-	MetricsProvider    string                 `protobuf:"bytes,13,opt,name=metrics_provider,json=metricsProvider,proto3" json:"metrics_provider,omitempty"`
-	MetricsError       string                 `protobuf:"bytes,14,opt,name=metrics_error,json=metricsError,proto3" json:"metrics_error,omitempty"`    // Non-empty when metrics collection failed
-	ForecastError      string                 `protobuf:"bytes,15,opt,name=forecast_error,json=forecastError,proto3" json:"forecast_error,omitempty"` // Non-empty when forecast collection failed
-	Capacity           *ClusterCapacity       `protobuf:"bytes,16,opt,name=capacity,proto3" json:"capacity,omitempty"`                                // Eligible node capacity (Algorithm 6)
-	Quota              *QuotaUsage            `protobuf:"bytes,17,opt,name=quota,proto3" json:"quota,omitempty"`                                      // Namespace pods quota
-	PodResources       *PodResources          `protobuf:"bytes,18,opt,name=pod_resources,json=podResources,proto3" json:"pod_resources,omitempty"`    // Declared requests per pod
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Namespace           string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	ResourceName        string                 `protobuf:"bytes,2,opt,name=resource_name,json=resourceName,proto3" json:"resource_name,omitempty"`
+	ObservedAt          int64                  `protobuf:"varint,3,opt,name=observed_at,json=observedAt,proto3" json:"observed_at,omitempty"`                // Unix timestamp in seconds
+	ResourceVersion     string                 `protobuf:"bytes,4,opt,name=resource_version,json=resourceVersion,proto3" json:"resource_version,omitempty"`  // resourceVersion of the target at read time
+	DesiredReplicas     int32                  `protobuf:"varint,5,opt,name=desired_replicas,json=desiredReplicas,proto3" json:"desired_replicas,omitempty"` // spec.replicas of the target
+	ReadyReplicas       int32                  `protobuf:"varint,6,opt,name=ready_replicas,json=readyReplicas,proto3" json:"ready_replicas,omitempty"`
+	ObservedGeneration  int64                  `protobuf:"varint,7,opt,name=observed_generation,json=observedGeneration,proto3" json:"observed_generation,omitempty"` // metadata.generation of the target
+	Pods                *PodStatusSummary      `protobuf:"bytes,8,opt,name=pods,proto3" json:"pods,omitempty"`
+	CpuUtilization      float64                `protobuf:"fixed64,9,opt,name=cpu_utilization,json=cpuUtilization,proto3" json:"cpu_utilization,omitempty"`           // Fraction of requests; negative = unknown
+	MemoryUtilization   float64                `protobuf:"fixed64,10,opt,name=memory_utilization,json=memoryUtilization,proto3" json:"memory_utilization,omitempty"` // Fraction of requests; negative = unknown
+	Forecast            []*ForecastPoint       `protobuf:"bytes,11,rep,name=forecast,proto3" json:"forecast,omitempty"`
+	ForecastProvider    string                 `protobuf:"bytes,12,opt,name=forecast_provider,json=forecastProvider,proto3" json:"forecast_provider,omitempty"`
+	MetricsProvider     string                 `protobuf:"bytes,13,opt,name=metrics_provider,json=metricsProvider,proto3" json:"metrics_provider,omitempty"`
+	MetricsError        string                 `protobuf:"bytes,14,opt,name=metrics_error,json=metricsError,proto3" json:"metrics_error,omitempty"`                          // Non-empty when metrics collection failed
+	ForecastError       string                 `protobuf:"bytes,15,opt,name=forecast_error,json=forecastError,proto3" json:"forecast_error,omitempty"`                       // Non-empty when forecast collection failed
+	Capacity            *ClusterCapacity       `protobuf:"bytes,16,opt,name=capacity,proto3" json:"capacity,omitempty"`                                                      // Eligible node capacity (Algorithm 6)
+	Quota               *QuotaUsage            `protobuf:"bytes,17,opt,name=quota,proto3" json:"quota,omitempty"`                                                            // Namespace pods quota
+	PodResources        *PodResources          `protobuf:"bytes,18,opt,name=pod_resources,json=podResources,proto3" json:"pod_resources,omitempty"`                          // Declared requests per pod
+	History             []*HistoryPoint        `protobuf:"bytes,19,rep,name=history,proto3" json:"history,omitempty"`                                                        // Recent observation series (oldest first)
+	Trend               *TrendSummary          `protobuf:"bytes,20,opt,name=trend,proto3" json:"trend,omitempty"`                                                            // Statistics over the recent observation window
+	PodLimits           *PodLimits             `protobuf:"bytes,21,opt,name=pod_limits,json=podLimits,proto3" json:"pod_limits,omitempty"`                                   // Declared limits per pod (saturation reference)
+	CpuLimitUtilization float64                `protobuf:"fixed64,22,opt,name=cpu_limit_utilization,json=cpuLimitUtilization,proto3" json:"cpu_limit_utilization,omitempty"` // Per-pod usage vs limit; negative = unknown
+	ForecastMethod      string                 `protobuf:"bytes,23,opt,name=forecast_method,json=forecastMethod,proto3" json:"forecast_method,omitempty"`                    // e.g. "holt-trend", "persistence"; empty for rest
+	ForecastConfidence  float64                `protobuf:"fixed64,24,opt,name=forecast_confidence,json=forecastConfidence,proto3" json:"forecast_confidence,omitempty"`      // Self-assessed forecast quality in [0, 1]; negative = unknown
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *WorkloadSnapshot) Reset() {
 	*x = WorkloadSnapshot{}
-	mi := &file_data_acquisition_proto_msgTypes[6]
+	mi := &file_data_acquisition_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -462,7 +703,7 @@ func (x *WorkloadSnapshot) String() string {
 func (*WorkloadSnapshot) ProtoMessage() {}
 
 func (x *WorkloadSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[6]
+	mi := &file_data_acquisition_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -475,7 +716,7 @@ func (x *WorkloadSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadSnapshot.ProtoReflect.Descriptor instead.
 func (*WorkloadSnapshot) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{6}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *WorkloadSnapshot) GetNamespace() string {
@@ -604,6 +845,48 @@ func (x *WorkloadSnapshot) GetPodResources() *PodResources {
 	return nil
 }
 
+func (x *WorkloadSnapshot) GetHistory() []*HistoryPoint {
+	if x != nil {
+		return x.History
+	}
+	return nil
+}
+
+func (x *WorkloadSnapshot) GetTrend() *TrendSummary {
+	if x != nil {
+		return x.Trend
+	}
+	return nil
+}
+
+func (x *WorkloadSnapshot) GetPodLimits() *PodLimits {
+	if x != nil {
+		return x.PodLimits
+	}
+	return nil
+}
+
+func (x *WorkloadSnapshot) GetCpuLimitUtilization() float64 {
+	if x != nil {
+		return x.CpuLimitUtilization
+	}
+	return 0
+}
+
+func (x *WorkloadSnapshot) GetForecastMethod() string {
+	if x != nil {
+		return x.ForecastMethod
+	}
+	return ""
+}
+
+func (x *WorkloadSnapshot) GetForecastConfidence() float64 {
+	if x != nil {
+		return x.ForecastConfidence
+	}
+	return 0
+}
+
 // Request for workload prediction
 type WorkloadPredictionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -616,7 +899,7 @@ type WorkloadPredictionRequest struct {
 
 func (x *WorkloadPredictionRequest) Reset() {
 	*x = WorkloadPredictionRequest{}
-	mi := &file_data_acquisition_proto_msgTypes[7]
+	mi := &file_data_acquisition_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -628,7 +911,7 @@ func (x *WorkloadPredictionRequest) String() string {
 func (*WorkloadPredictionRequest) ProtoMessage() {}
 
 func (x *WorkloadPredictionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[7]
+	mi := &file_data_acquisition_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -641,7 +924,7 @@ func (x *WorkloadPredictionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPredictionRequest.ProtoReflect.Descriptor instead.
 func (*WorkloadPredictionRequest) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{7}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *WorkloadPredictionRequest) GetWorkloadId() string {
@@ -680,7 +963,7 @@ type WorkloadPredictionResponse struct {
 
 func (x *WorkloadPredictionResponse) Reset() {
 	*x = WorkloadPredictionResponse{}
-	mi := &file_data_acquisition_proto_msgTypes[8]
+	mi := &file_data_acquisition_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -692,7 +975,7 @@ func (x *WorkloadPredictionResponse) String() string {
 func (*WorkloadPredictionResponse) ProtoMessage() {}
 
 func (x *WorkloadPredictionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[8]
+	mi := &file_data_acquisition_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -705,7 +988,7 @@ func (x *WorkloadPredictionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkloadPredictionResponse.ProtoReflect.Descriptor instead.
 func (*WorkloadPredictionResponse) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{8}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *WorkloadPredictionResponse) GetWorkloadId() string {
@@ -759,7 +1042,7 @@ type ClusterMetricsRequest struct {
 
 func (x *ClusterMetricsRequest) Reset() {
 	*x = ClusterMetricsRequest{}
-	mi := &file_data_acquisition_proto_msgTypes[9]
+	mi := &file_data_acquisition_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -771,7 +1054,7 @@ func (x *ClusterMetricsRequest) String() string {
 func (*ClusterMetricsRequest) ProtoMessage() {}
 
 func (x *ClusterMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[9]
+	mi := &file_data_acquisition_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -784,7 +1067,7 @@ func (x *ClusterMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterMetricsRequest.ProtoReflect.Descriptor instead.
 func (*ClusterMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{9}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{12}
 }
 
 // Response containing cluster metrics
@@ -802,7 +1085,7 @@ type ClusterMetricsResponse struct {
 
 func (x *ClusterMetricsResponse) Reset() {
 	*x = ClusterMetricsResponse{}
-	mi := &file_data_acquisition_proto_msgTypes[10]
+	mi := &file_data_acquisition_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -814,7 +1097,7 @@ func (x *ClusterMetricsResponse) String() string {
 func (*ClusterMetricsResponse) ProtoMessage() {}
 
 func (x *ClusterMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[10]
+	mi := &file_data_acquisition_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -827,7 +1110,7 @@ func (x *ClusterMetricsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterMetricsResponse.ProtoReflect.Descriptor instead.
 func (*ClusterMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{10}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ClusterMetricsResponse) GetTimestamp() int64 {
@@ -883,7 +1166,7 @@ type WorkloadPredictionSubscriptionRequest struct {
 
 func (x *WorkloadPredictionSubscriptionRequest) Reset() {
 	*x = WorkloadPredictionSubscriptionRequest{}
-	mi := &file_data_acquisition_proto_msgTypes[11]
+	mi := &file_data_acquisition_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -895,7 +1178,7 @@ func (x *WorkloadPredictionSubscriptionRequest) String() string {
 func (*WorkloadPredictionSubscriptionRequest) ProtoMessage() {}
 
 func (x *WorkloadPredictionSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[11]
+	mi := &file_data_acquisition_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -908,7 +1191,7 @@ func (x *WorkloadPredictionSubscriptionRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use WorkloadPredictionSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*WorkloadPredictionSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{11}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *WorkloadPredictionSubscriptionRequest) GetWorkloadIds() []string {
@@ -934,7 +1217,7 @@ type ClusterMetricsSubscriptionRequest struct {
 
 func (x *ClusterMetricsSubscriptionRequest) Reset() {
 	*x = ClusterMetricsSubscriptionRequest{}
-	mi := &file_data_acquisition_proto_msgTypes[12]
+	mi := &file_data_acquisition_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -946,7 +1229,7 @@ func (x *ClusterMetricsSubscriptionRequest) String() string {
 func (*ClusterMetricsSubscriptionRequest) ProtoMessage() {}
 
 func (x *ClusterMetricsSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_data_acquisition_proto_msgTypes[12]
+	mi := &file_data_acquisition_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -959,7 +1242,7 @@ func (x *ClusterMetricsSubscriptionRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ClusterMetricsSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*ClusterMetricsSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_data_acquisition_proto_rawDescGZIP(), []int{12}
+	return file_data_acquisition_proto_rawDescGZIP(), []int{15}
 }
 
 var File_data_acquisition_proto protoreflect.FileDescriptor
@@ -998,7 +1281,26 @@ const file_data_acquisition_proto_rawDesc = "" +
 	"\x10metrics_provider\x18\x04 \x01(\tR\x0fmetricsProvider\x12%\n" +
 	"\x0eprometheus_url\x18\x05 \x01(\tR\rprometheusUrl\x12+\n" +
 	"\x11forecast_provider\x18\x06 \x01(\tR\x10forecastProvider\x12!\n" +
-	"\fforecast_url\x18\a \x01(\tR\vforecastUrl\"\xc8\x06\n" +
+	"\fforecast_url\x18\a \x01(\tR\vforecastUrl\"\x93\x01\n" +
+	"\fHistoryPoint\x12\x1c\n" +
+	"\ttimestamp\x18\x01 \x01(\x03R\ttimestamp\x12\x1e\n" +
+	"\vcpu_per_pod\x18\x02 \x01(\x01R\tcpuPerPod\x12\x1e\n" +
+	"\vmem_per_pod\x18\x03 \x01(\x01R\tmemPerPod\x12%\n" +
+	"\x0eready_replicas\x18\x04 \x01(\x05R\rreadyReplicas\"\xe8\x02\n" +
+	"\fTrendSummary\x12\x1f\n" +
+	"\vpoint_count\x18\x01 \x01(\x05R\n" +
+	"pointCount\x12%\n" +
+	"\x0ewindow_seconds\x18\x02 \x01(\x01R\rwindowSeconds\x12)\n" +
+	"\x11cpu_per_pod_first\x18\x03 \x01(\x01R\x0ecpuPerPodFirst\x12'\n" +
+	"\x10cpu_per_pod_last\x18\x04 \x01(\x01R\rcpuPerPodLast\x12%\n" +
+	"\x0fcpu_per_pod_min\x18\x05 \x01(\x01R\fcpuPerPodMin\x12%\n" +
+	"\x0fcpu_per_pod_max\x18\x06 \x01(\x01R\fcpuPerPodMax\x12%\n" +
+	"\x0fcpu_per_pod_avg\x18\a \x01(\x01R\fcpuPerPodAvg\x12)\n" +
+	"\x11cpu_slope_per_min\x18\b \x01(\x01R\x0ecpuSlopePerMin\x12\x1c\n" +
+	"\tdirection\x18\t \x01(\tR\tdirection\"K\n" +
+	"\tPodLimits\x12\x1b\n" +
+	"\tcpu_cores\x18\x01 \x01(\x01R\bcpuCores\x12!\n" +
+	"\fmemory_bytes\x18\x02 \x01(\x01R\vmemoryBytes\"\xff\b\n" +
 	"\x10WorkloadSnapshot\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12#\n" +
 	"\rresource_name\x18\x02 \x01(\tR\fresourceName\x12\x1f\n" +
@@ -1019,7 +1321,14 @@ const file_data_acquisition_proto_rawDesc = "" +
 	"\x0eforecast_error\x18\x0f \x01(\tR\rforecastError\x12<\n" +
 	"\bcapacity\x18\x10 \x01(\v2 .dataacquisition.ClusterCapacityR\bcapacity\x121\n" +
 	"\x05quota\x18\x11 \x01(\v2\x1b.dataacquisition.QuotaUsageR\x05quota\x12B\n" +
-	"\rpod_resources\x18\x12 \x01(\v2\x1d.dataacquisition.PodResourcesR\fpodResources\"v\n" +
+	"\rpod_resources\x18\x12 \x01(\v2\x1d.dataacquisition.PodResourcesR\fpodResources\x127\n" +
+	"\ahistory\x18\x13 \x03(\v2\x1d.dataacquisition.HistoryPointR\ahistory\x123\n" +
+	"\x05trend\x18\x14 \x01(\v2\x1d.dataacquisition.TrendSummaryR\x05trend\x129\n" +
+	"\n" +
+	"pod_limits\x18\x15 \x01(\v2\x1a.dataacquisition.PodLimitsR\tpodLimits\x122\n" +
+	"\x15cpu_limit_utilization\x18\x16 \x01(\x01R\x13cpuLimitUtilization\x12'\n" +
+	"\x0fforecast_method\x18\x17 \x01(\tR\x0eforecastMethod\x12/\n" +
+	"\x13forecast_confidence\x18\x18 \x01(\x01R\x12forecastConfidence\"v\n" +
 	"\x19WorkloadPredictionRequest\x12\x1f\n" +
 	"\vworkload_id\x18\x01 \x01(\tR\n" +
 	"workloadId\x12\x1d\n" +
@@ -1067,7 +1376,7 @@ func file_data_acquisition_proto_rawDescGZIP() []byte {
 	return file_data_acquisition_proto_rawDescData
 }
 
-var file_data_acquisition_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_data_acquisition_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_data_acquisition_proto_goTypes = []any{
 	(*ForecastPoint)(nil),                         // 0: dataacquisition.ForecastPoint
 	(*PodStatusSummary)(nil),                      // 1: dataacquisition.PodStatusSummary
@@ -1075,13 +1384,16 @@ var file_data_acquisition_proto_goTypes = []any{
 	(*QuotaUsage)(nil),                            // 3: dataacquisition.QuotaUsage
 	(*PodResources)(nil),                          // 4: dataacquisition.PodResources
 	(*WorkloadSnapshotRequest)(nil),               // 5: dataacquisition.WorkloadSnapshotRequest
-	(*WorkloadSnapshot)(nil),                      // 6: dataacquisition.WorkloadSnapshot
-	(*WorkloadPredictionRequest)(nil),             // 7: dataacquisition.WorkloadPredictionRequest
-	(*WorkloadPredictionResponse)(nil),            // 8: dataacquisition.WorkloadPredictionResponse
-	(*ClusterMetricsRequest)(nil),                 // 9: dataacquisition.ClusterMetricsRequest
-	(*ClusterMetricsResponse)(nil),                // 10: dataacquisition.ClusterMetricsResponse
-	(*WorkloadPredictionSubscriptionRequest)(nil), // 11: dataacquisition.WorkloadPredictionSubscriptionRequest
-	(*ClusterMetricsSubscriptionRequest)(nil),     // 12: dataacquisition.ClusterMetricsSubscriptionRequest
+	(*HistoryPoint)(nil),                          // 6: dataacquisition.HistoryPoint
+	(*TrendSummary)(nil),                          // 7: dataacquisition.TrendSummary
+	(*PodLimits)(nil),                             // 8: dataacquisition.PodLimits
+	(*WorkloadSnapshot)(nil),                      // 9: dataacquisition.WorkloadSnapshot
+	(*WorkloadPredictionRequest)(nil),             // 10: dataacquisition.WorkloadPredictionRequest
+	(*WorkloadPredictionResponse)(nil),            // 11: dataacquisition.WorkloadPredictionResponse
+	(*ClusterMetricsRequest)(nil),                 // 12: dataacquisition.ClusterMetricsRequest
+	(*ClusterMetricsResponse)(nil),                // 13: dataacquisition.ClusterMetricsResponse
+	(*WorkloadPredictionSubscriptionRequest)(nil), // 14: dataacquisition.WorkloadPredictionSubscriptionRequest
+	(*ClusterMetricsSubscriptionRequest)(nil),     // 15: dataacquisition.ClusterMetricsSubscriptionRequest
 }
 var file_data_acquisition_proto_depIdxs = []int32{
 	1,  // 0: dataacquisition.WorkloadSnapshot.pods:type_name -> dataacquisition.PodStatusSummary
@@ -1089,21 +1401,24 @@ var file_data_acquisition_proto_depIdxs = []int32{
 	2,  // 2: dataacquisition.WorkloadSnapshot.capacity:type_name -> dataacquisition.ClusterCapacity
 	3,  // 3: dataacquisition.WorkloadSnapshot.quota:type_name -> dataacquisition.QuotaUsage
 	4,  // 4: dataacquisition.WorkloadSnapshot.pod_resources:type_name -> dataacquisition.PodResources
-	7,  // 5: dataacquisition.DataAcquisitionService.GetWorkloadPrediction:input_type -> dataacquisition.WorkloadPredictionRequest
-	9,  // 6: dataacquisition.DataAcquisitionService.GetClusterMetrics:input_type -> dataacquisition.ClusterMetricsRequest
-	11, // 7: dataacquisition.DataAcquisitionService.SubscribeWorkloadPredictions:input_type -> dataacquisition.WorkloadPredictionSubscriptionRequest
-	12, // 8: dataacquisition.DataAcquisitionService.SubscribeClusterMetrics:input_type -> dataacquisition.ClusterMetricsSubscriptionRequest
-	5,  // 9: dataacquisition.DataAcquisitionService.GetWorkloadSnapshot:input_type -> dataacquisition.WorkloadSnapshotRequest
-	8,  // 10: dataacquisition.DataAcquisitionService.GetWorkloadPrediction:output_type -> dataacquisition.WorkloadPredictionResponse
-	10, // 11: dataacquisition.DataAcquisitionService.GetClusterMetrics:output_type -> dataacquisition.ClusterMetricsResponse
-	8,  // 12: dataacquisition.DataAcquisitionService.SubscribeWorkloadPredictions:output_type -> dataacquisition.WorkloadPredictionResponse
-	10, // 13: dataacquisition.DataAcquisitionService.SubscribeClusterMetrics:output_type -> dataacquisition.ClusterMetricsResponse
-	6,  // 14: dataacquisition.DataAcquisitionService.GetWorkloadSnapshot:output_type -> dataacquisition.WorkloadSnapshot
-	10, // [10:15] is the sub-list for method output_type
-	5,  // [5:10] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	6,  // 5: dataacquisition.WorkloadSnapshot.history:type_name -> dataacquisition.HistoryPoint
+	7,  // 6: dataacquisition.WorkloadSnapshot.trend:type_name -> dataacquisition.TrendSummary
+	8,  // 7: dataacquisition.WorkloadSnapshot.pod_limits:type_name -> dataacquisition.PodLimits
+	10, // 8: dataacquisition.DataAcquisitionService.GetWorkloadPrediction:input_type -> dataacquisition.WorkloadPredictionRequest
+	12, // 9: dataacquisition.DataAcquisitionService.GetClusterMetrics:input_type -> dataacquisition.ClusterMetricsRequest
+	14, // 10: dataacquisition.DataAcquisitionService.SubscribeWorkloadPredictions:input_type -> dataacquisition.WorkloadPredictionSubscriptionRequest
+	15, // 11: dataacquisition.DataAcquisitionService.SubscribeClusterMetrics:input_type -> dataacquisition.ClusterMetricsSubscriptionRequest
+	5,  // 12: dataacquisition.DataAcquisitionService.GetWorkloadSnapshot:input_type -> dataacquisition.WorkloadSnapshotRequest
+	11, // 13: dataacquisition.DataAcquisitionService.GetWorkloadPrediction:output_type -> dataacquisition.WorkloadPredictionResponse
+	13, // 14: dataacquisition.DataAcquisitionService.GetClusterMetrics:output_type -> dataacquisition.ClusterMetricsResponse
+	11, // 15: dataacquisition.DataAcquisitionService.SubscribeWorkloadPredictions:output_type -> dataacquisition.WorkloadPredictionResponse
+	13, // 16: dataacquisition.DataAcquisitionService.SubscribeClusterMetrics:output_type -> dataacquisition.ClusterMetricsResponse
+	9,  // 17: dataacquisition.DataAcquisitionService.GetWorkloadSnapshot:output_type -> dataacquisition.WorkloadSnapshot
+	13, // [13:18] is the sub-list for method output_type
+	8,  // [8:13] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_data_acquisition_proto_init() }
@@ -1117,7 +1432,7 @@ func file_data_acquisition_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_data_acquisition_proto_rawDesc), len(file_data_acquisition_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

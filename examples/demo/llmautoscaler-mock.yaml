@@ -1,5 +1,5 @@
 # LLMAutoscaler driving the demo workload with the deterministic
-# mock LLM provider and the stub forecast (synthetic daily pattern).
+# mock LLM provider and the built-in Holt forecast (observed history).
 # Safe for demos: dry-run records decisions without scaling.
 ---
 apiVersion: autoscaling.karimi.dev/v1alpha1
@@ -36,4 +36,4 @@ spec:
   metrics:
     provider: metrics-server
   forecast:
-    provider: stub
+    provider: builtin

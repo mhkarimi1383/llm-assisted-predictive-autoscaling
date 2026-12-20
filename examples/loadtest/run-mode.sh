@@ -17,13 +17,21 @@ mkdir -p "$OUTDIR/$MODE"
 # Absolute from here on: the loadgen step cds elsewhere, and relative
 # paths (or $OLDPWD arithmetic) would silently misplace its outputs.
 DATA="$(cd "$OUTDIR/$MODE" && pwd)"
-# dump the exact trace for the chart/analysis tools
-# trace.json is written by the python3 heredoc below
-python3 - "$DATA/trace.json" "$SCHEDULE" "$DURATION" <<'PY' 2>/dev/null || true
+if [ -n "${SCHEDULE_FILE:-}" ]; then
+  # Prepared-trace mode (docs/eval/traceprep.py): the file carries the
+  # schedule, the duration, and provenance metadata; it is also the
+  # per-mode trace.json artifact for the analysis tools.
+  DURATION="$(python3 -c "import json;print(int(json.load(open('$SCHEDULE_FILE')).get('duration',960)))")"
+  SCHEDULE="$(python3 -c "import json;print(','.join('%g:%g' % tuple(p) for p in json.load(open('$SCHEDULE_FILE'))['schedule']))")"
+  cp "$SCHEDULE_FILE" "$DATA/trace.json"
+else
+  # dump the exact trace for the chart/analysis tools
+  python3 - "$DATA/trace.json" "$SCHEDULE" "$DURATION" <<'PY' 2>/dev/null || true
 import json, sys
 pairs = [[float(x) for x in p.split(":")] for p in sys.argv[2].split(",")]
 json.dump({"schedule": pairs, "duration": float(sys.argv[3])}, open(sys.argv[1], "w"))
 PY
+fi
 
 echo "== [$MODE] resetting state"
 kubectl -n default delete hpa burn-hpa >/dev/null 2>&1 || true

@@ -97,15 +97,25 @@ def main(mode_dir, label):
                 startups.append(ready_ts - created_ts)
 
     window = peak_end - peak_start
-    peak_p95 = s.get("peak_p95", 0)
-    peak_p99 = s.get("peak_p99", 0)
+    if window <= 40:
+        # Narrow window on a bursty replayed trace: pooled percentiles
+        # from the run-time summary average the burst away. Report the
+        # worst-second percentiles within the window instead.
+        in_win = [x for x in persec if peak_start <= x["t"] < peak_end]
+        peak_p95 = max((x.get("p95", 0) for x in in_win), default=0)
+        peak_p99 = max((x.get("p99", 0) for x in in_win), default=0)
+        peak_avg = sum(x.get("avg", 0) for x in in_win) / max(1, len(in_win))
+    else:
+        peak_p95 = s.get("peak_p95", 0)
+        peak_p99 = s.get("peak_p99", 0)
+        peak_avg = s.get("peak_avg", 0)
     out = {
         "label": label,
         "clock_offset_s": offset,
         "peak_window_s": [peak_start, peak_end],
         "peak_p95_ms": round(peak_p95 * 1000, 1),
-        "peak_p99_ms": round(s.get("peak_p99", 0) * 1000, 1),
-        "peak_avg_ms": round(s.get("peak_avg", 0) * 1000, 1),
+        "peak_p99_ms": round(peak_p99 * 1000, 1),
+        "peak_avg_ms": round(peak_avg * 1000, 1),
         "peak_served_rps": round(sum(x["rps"] for x in persec
                                      if peak_start <= x["t"] < peak_end) / window, 1),
         "error_rate_pct": round(s["errors"] / max(1, s["total_requests"]) * 100, 3),

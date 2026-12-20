@@ -6,9 +6,10 @@ evaluation rubric (P95 latency, throughput, CPU/memory utilization, scaling
 time, replica count, error rate, resource cost).
 
 **Status: executed on the local kind cluster (NixOS VM, 10 cores / 8 GB).
-Raw data in `docs/eval/data/{fixed,hpa,llm,llm-hold}/`; metrics in
-`docs/eval/analyze.py`; chart generator in `docs/eval/charts.py`; figures in
-`docs/eval/charts/`.**
+Raw data in `docs/eval/data/{fixed,hpa,llm,llm-hold}/` (synthetic trace) and
+`docs/eval/data-traces/{azure-functions,bitbrains-vm}/{fixed,hpa,llm}/`
+(public-trace replay); metrics in `docs/eval/analyze.py`; chart generator in
+`docs/eval/charts.py`; figures in `docs/eval/charts/`.**
 
 ## Setup
 
@@ -151,6 +152,93 @@ in demand-tracking, and it remains the safety net if the forecast
 degenerates again (as the synthetic one did in the previous generation of
 this experiment).
 
+
+## Real-world trace replay
+
+To test generalization beyond the synthetic trace, the same three modes are
+replayed against two public workload traces, peak-normalized to the testbed
+regime (62 rps ≈ 2.8 cores of burn-app demand at the trace maximum). The raw
+traces are not committed; `docs/eval/traceprep.py` derives the 960-point
+schedules from them:
+
+| Trace | Source | Shape used | Preparation |
+|---|---|---|---|
+| `azure-functions` | [Azure Functions trace 2019](https://github.com/Azure/AzurePublicDataset/blob/master/AzureFunctionsDataset2019.md) (Microsoft Azure public dataset): per-minute invocation counts of ~70k functions/day | aggregate over a 1-in-8 function sample of day 1, busiest 4 h window, 15× time compression | `traceprep.py azure` |
+| `bitbrains-vm` | [GWA-T-12 Bitbrains](https://atlarge-research.com/gwa-t-12) (TU Delft Grid Workloads Archive): per-5-min CPU utilization of 1,750 enterprise VMs | the highest-bursting VM (idle ~20 %, bursts to 187 %), its peak-centered 4 h window, 15× time compression | `traceprep.py bitbrains` |
+
+Because pooled percentiles average a burst away, the replayed traces are
+scored on **burst-second (worst-second) percentiles** inside a ±20 s window
+around the trace's own peak (`azure` ≈ t=97–137, `bitbrains` ≈ t=470–510).
+One run per mode per trace; the `llm` configuration is unchanged from the
+synthetic evaluation above — no retuning for either trace.
+
+### Azure Functions trace (sustained cloud aggregate, 18–62 rps fluctuations)
+
+| Metric (burst window t=97–137) | fixed | hpa | llm |
+|---|---|---|---|
+| Worst-second P95 | 267 ms | 235 ms | **221 ms** |
+| Worst-second P99 | 269 ms | 258 ms | 258 ms |
+| Served rps (burst window) | 39.1 | 39.1 | 39.1 |
+| CPU % of requests | 138.7 % | 47.4 % | 79.6 % |
+| Replicas at burst | 2 / 2 | 6 / 8 | 4 / 8 |
+| Errors (whole run) | 0 | 0.024 % | 0 |
+| Provisioned CPU-seconds | **1180** | 3310 | 3940 |
+| Replica changes | 0 | 14 | 3 |
+| LLM completion tokens | — | — | 15 668 |
+
+![Figure — replica count over time on the Azure Functions trace.](../eval/charts/azure-functions/replicas.png)
+
+*Figure — Azure trace replicas. The HPA oscillates between 5 and 8 replicas
+with every fluctuation of the aggregate (14 changes); the LLM controller
+makes three clean step-ups (4 at t≈61 s, 6 at t≈245 s, 8 at t≈490 s) and
+holds. Its burst-second latency is the best of the three modes; the cost is
+that it never scales down — +19 % provisioning vs the HPA (3940 vs 3310
+CPU·s).*
+
+### Bitbrains VM trace (idle → spike → idle)
+
+| Metric (burst window t=470–510) | fixed | hpa | llm |
+|---|---|---|---|
+| Worst-second P95 | 256 ms | 267 ms | **239 ms** |
+| Worst-second P99 | 267 ms | 268 ms | **251 ms** |
+| Served rps (burst window) | 30.6 | 30.6 | 30.6 |
+| CPU % of requests | 96 % | 24.7 % | 24.1 % |
+| Replicas at burst | 2 / 2 | 3 / 6 | 4 / 4 |
+| Scaling reaction | — | 38 s | 8 s |
+| Provisioned CPU-seconds | **1190** | 1425 | 1920 |
+| LLM completion tokens | — | — | 11 378 |
+
+![Figure — replica count over time on the Bitbrains VM trace.](../eval/charts/bitbrains-vm/replicas.png)
+
+*Figure — Bitbrains trace replicas. This is the predictive result: the LLM
+controller's single action — `SCALE_UP 2→4` at t≈448 s — lands **42 s before
+the burst window**, driven by the rising trend the builtin forecaster
+projects. The HPA reacts at t≈508 s, after the crest, and its worst-second
+P95 (267 ms) is worse than doing nothing (256 ms): it hits the burst
+mid-churn at ~3 replicas. The LLM mode is also right-sized — 4 replicas
+cover the crest and the secondary ~34 rps spike at t≈550 s without
+overshooting to the HPA's 6.*
+
+### Trace-replay findings
+
+1. **No retuning transferred to unseen workload shapes.** With the same CR
+   configuration used on the synthetic trace, the LLM mode posts the best
+   burst-second latency on both public traces (221 ms on Azure, 239 ms on
+   Bitbrains) — including the idle→spike shape that most resembles real
+   production incidents.
+2. **Predictive scaling is observable, not just claimed.** On the Bitbrains
+   trace the controller's only action precedes the burst by 42 s; the HPA's
+   only action follows it by ~18 s and lands mid-churn, making its burst
+   latency worse than the no-autoscaler baseline on this shape.
+3. **Stability has a price.** On the sustained Azure aggregate the LLM mode
+   refuses to oscillate (3 changes vs the HPA's 14) but never scales down —
+   the forecast/trend evidence keeps voting protection, costing +19 %
+   provisioning. Decay tracking on long-sustained load remains the mode's
+   efficiency gap (the synthetic trace's `tieBreak` decay advantage did not
+   materialize here).
+4. **Cost per run is unchanged:** ≈ 12–16 k completion tokens per 16-minute
+   run, ~15 cycles.
+
 ## Analysis
 
 **Protection now equal; the trade-off moved to cost and trust.** In the
@@ -260,3 +348,34 @@ cp /tmp/ablation/replicas.png docs/eval/charts/ablation_replicas.png
 (`llm-hold` drops `tieBreak: status` from the CR), runs the 960 s trace, and
 collects all artifacts into `docs/eval/data/<mode>/`. The two LLM modes each
 consume ≈ 12 k completion tokens.
+
+For the real-trace replay, prepare the schedules first (raw downloads land
+in the gitignored `docs/eval/traces-raw/`; only derived schedules are
+committed):
+
+```bash
+# Azure Functions 2019 (day-1 invocations, ~139 MB):
+curl -L -o docs/eval/traces-raw/azurefunctions.tar.xz \
+  https://github.com/Azure/AzurePublicDataset/releases/download/dataset-functions-2019/azurefunctions_dataset2019_azurefunctions-dataset2019.tar.xz
+tar xJf docs/eval/traces-raw/azurefunctions.tar.xz \
+  invocations_per_function_md.anon.d01.csv -C docs/eval/traces-raw/
+# Bitbrains GWA-T-12 fastStorage (~128 MB):
+curl -L -o docs/eval/traces-raw/bitbrains-faststorage.zip \
+  https://atlarge-research.com/gwa-traces/gwa_t_12_fastStorage.zip
+unzip -q docs/eval/traces-raw/bitbrains-faststorage.zip -d docs/eval/traces-raw/
+
+.venv/bin/python docs/eval/traceprep.py azure \
+  docs/eval/traces-raw/invocations_per_function_md.anon.d01.csv \
+  docs/eval/data-traces/azure-functions
+.venv/bin/python docs/eval/traceprep.py bitbrains \
+  docs/eval/traces-raw/fastStorage/2013-8/1188.csv \
+  docs/eval/data-traces/bitbrains-vm
+
+# then, inside the VM, per trace and mode (peak windows per trace):
+OUTDIR=docs/eval/data-traces/azure-functions PEAK_START=97 PEAK_END=137 \
+  SCHEDULE_FILE=docs/eval/data-traces/azure-functions/trace.json \
+  ./examples/loadtest/run-mode.sh fixed   # then hpa, llm
+```
+
+Figures per trace: `charts.py --data-subdir data-traces/<trace> --out
+charts/<trace> --peak-start <a> --peak-end <b>`.

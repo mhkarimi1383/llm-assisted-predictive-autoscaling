@@ -1,0 +1,120 @@
+{
+    "apiVersion": "autoscaling.karimi.dev/v1alpha1",
+    "kind": "LLMAutoscaler",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling.karimi.dev/v1alpha1\",\"kind\":\"LLMAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"burn-llmas\",\"namespace\":\"default\"},\"spec\":{\"dryRun\":false,\"forecast\":{\"horizonSeconds\":900,\"provider\":\"builtin\"},\"llm\":{\"apiKeySecret\":{\"key\":\"key\",\"name\":\"zai-key\"},\"endpoint\":\"https://api.z.ai/api/paas/v4\",\"model\":\"glm-5.3\"},\"maxReplicas\":8,\"metrics\":{\"provider\":\"metrics-server\"},\"minReplicas\":2,\"reasoning\":{\"analystWeights\":{\"forecast\":1,\"history\":1,\"policy\":1,\"status\":1},\"confidenceThreshold\":0.6,\"quorum\":3,\"tieBreak\":\"status\",\"timeoutSeconds\":90},\"safety\":{\"cooldownSeconds\":30,\"maxActionsPerHour\":60,\"maxScaleDownPercent\":50,\"maxScaleUpPercent\":100,\"minStepReplicas\":1,\"observationTimeoutSeconds\":180,\"stabilizationWindowSeconds\":60,\"verificationWindowSeconds\":30},\"scaleTargetRef\":{\"kind\":\"Deployment\",\"name\":\"burn\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-19T17:57:47Z",
+        "generation": 1,
+        "name": "burn-llmas",
+        "namespace": "default",
+        "resourceVersion": "19998",
+        "uid": "4847ccf6-d9ce-4b86-b901-673770f08c53"
+    },
+    "spec": {
+        "dryRun": false,
+        "forecast": {
+            "horizonSeconds": 900,
+            "provider": "builtin"
+        },
+        "llm": {
+            "apiKeySecret": {
+                "key": "key",
+                "name": "zai-key"
+            },
+            "endpoint": "https://api.z.ai/api/paas/v4",
+            "model": "glm-5.3"
+        },
+        "maxReplicas": 8,
+        "metrics": {
+            "provider": "metrics-server"
+        },
+        "minReplicas": 2,
+        "reasoning": {
+            "analystWeights": {
+                "forecast": 1,
+                "history": 1,
+                "policy": 1,
+                "status": 1
+            },
+            "confidenceThreshold": 0.6,
+            "quorum": 3,
+            "tieBreak": "status",
+            "timeoutSeconds": 90
+        },
+        "safety": {
+            "cooldownSeconds": 30,
+            "maxActionsPerHour": 60,
+            "maxScaleDownPercent": 50,
+            "maxScaleUpPercent": 100,
+            "minStepReplicas": 1,
+            "observationTimeoutSeconds": 180,
+            "stabilizationWindowSeconds": 60,
+            "verificationWindowSeconds": 30
+        },
+        "scaleTargetRef": {
+            "kind": "Deployment",
+            "name": "burn"
+        }
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-19T18:16:08Z",
+                "message": "quorum not met: required roles absent: forecast, status",
+                "observedGeneration": 1,
+                "reason": "NoRecommendation",
+                "status": "False",
+                "type": "Ready"
+            },
+            {
+                "lastTransitionTime": "2026-12-19T18:06:20Z",
+                "message": "checked target reached and stayed healthy across the verification window",
+                "observedGeneration": 1,
+                "reason": "OperationApplied",
+                "status": "False",
+                "type": "Degraded"
+            }
+        ],
+        "currentReplicas": 4,
+        "lastAction": "HOLD",
+        "lastCycleTime": "2026-12-19T18:17:10Z",
+        "lastRecommendation": {
+            "aggregationSummary": "weights[none]; failed: forecast, status, policy, history",
+            "noRecommendationReason": "quorum not met: required roles absent: forecast, status",
+            "rationale": "weights[none]; failed: forecast, status, policy, history",
+            "requestId": "burn-llmas-1797704228",
+            "votes": [
+                {
+                    "error": "LLM interface error: LLM API returned 429: {\"error\":{\"code\":\"1308\",\"message\":\"Usage limit reached for 5 hour. Your limit will reset at 2026-12-20 02:44:01\"}}",
+                    "role": "forecast"
+                },
+                {
+                    "error": "LLM interface error: LLM API returned 429: {\"error\":{\"code\":\"1308\",\"message\":\"Usage limit reached for 5 hour. Your limit will reset at 2026-12-20 02:44:01\"}}",
+                    "role": "status"
+                },
+                {
+                    "error": "LLM interface error: LLM API returned 429: {\"error\":{\"code\":\"1308\",\"message\":\"Usage limit reached for 5 hour. Your limit will reset at 2026-12-20 02:44:01\"}}",
+                    "role": "policy"
+                },
+                {
+                    "error": "LLM interface error: LLM API returned 429: {\"error\":{\"code\":\"1308\",\"message\":\"Usage limit reached for 5 hour. Your limit will reset at 2026-12-20 02:44:01\"}}",
+                    "role": "history"
+                }
+            ]
+        },
+        "lastScaleTime": "2026-12-19T18:05:34Z",
+        "lastVerifiedHealthyReplicas": 4,
+        "observedGeneration": 1,
+        "recentActions": [
+            {
+                "action": "SCALE_UP",
+                "fromReplicas": 2,
+                "requestId": "burn-llmas-1797703528",
+                "time": "2026-12-19T18:05:34Z",
+                "toReplicas": 4
+            }
+        ]
+    }
+}

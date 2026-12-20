@@ -156,7 +156,7 @@ dmypy_cache
 /bin/
 
 # Helm charts
-charts/
+/charts/
 * Chart.yaml
 * values.yaml
 
@@ -265,3 +265,4 @@ vm/vm.pid
 
 # Compiled test binaries
 examples/loadtest/burnapp/burnapp-bin
+docs/eval/traces-raw/
